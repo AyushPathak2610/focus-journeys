@@ -4,7 +4,7 @@
 const Room = (() => {
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', MIN = 60000, GRACE = 20000, WAIT = 15000;
   // A web key only names the project. What people may read and write is decided in database.rules.json.
-  const CONFIG = (typeof window !== 'undefined' && window.ROOMS) || {};
+  const CONFIG = (typeof window !== 'undefined' && window.ROOMS) || { apiKey: 'AIzaSyCA0Ga8Yt3sbpBDZ30RapFlU6BeELJi8cU', authDomain: 'focus-journeys-92a29b.firebaseapp.com', projectId: 'focus-journeys-92a29b', databaseURL: 'https://focus-journeys-92a29b-default-rtdb.asia-southeast1.firebasedatabase.app', appId: '1:863907633050:web:0bf1d74dea9a0003220c23' };
   const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';     // nothing that can be misread: no I, L, O, 0 or 1
 
   // ---------- the timer record: { id, journeys, j, B, focus, brk, block, kind, span, from, began, endAt, paused, left }

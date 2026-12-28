@@ -1,18 +1,18 @@
 // Several browsers in one room. Needs playwright-core and an installed Chrome, plus these two running:
 //   npx firebase-tools emulators:start --only auth,database --project demo-focus
 //   python -m http.server 8000 --bind 127.0.0.1
-// then  node --test tests/rooms.test.js
+// then  node --test tests/rooms.test.js        With LIVE=1 it uses the real room service instead of the emulator.
 const { describe, test, before, after } = require('node:test'), assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 
 const SITE = process.env.SITE || 'http://127.0.0.1:8000/', SHOTS = process.env.SHOTS;
-const ROOMS = { apiKey: 'demo', projectId: 'demo-focus', databaseURL: 'https://demo-focus-default-rtdb.firebaseio.com', emulator: true };
+const ROOMS = process.env.LIVE ? null : { apiKey: 'demo', projectId: 'demo-focus', databaseURL: 'https://demo-focus-default-rtdb.firebaseio.com', emulator: true };
 let browser; before(async () => { browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] }); }); after(() => browser.close());
 
 // one person: their own storage, their own sign-in and, if asked, a clock that is wrong
 async function person(t, { skew = 0, url = SITE, phone = false } = {}) {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'], ...(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } }) }), errors = [], asked = [];
-  await ctx.addInitScript(({ ROOMS, skew }) => { window.ROOMS = ROOMS; { const D = Date, now = () => D.now() + skew + (window.jump || 0); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(now()); } static now() { return now(); } }; } }, { ROOMS, skew });
+  await ctx.addInitScript(({ ROOMS, skew }) => { if (ROOMS) window.ROOMS = ROOMS; { const D = Date, now = () => D.now() + skew + (window.jump || 0); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(now()); } static now() { return now(); } }; } }, { ROOMS, skew });
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message)); page.on('request', r => asked.push(r.url())); page.on('dialog', d => d.dismiss()); page.setDefaultTimeout(20000);
   t.after(async () => { await ctx.close(); assert.deepEqual(errors, [], 'no script errors'); });
   await page.goto(url); return { ctx, page, asked, skew };
