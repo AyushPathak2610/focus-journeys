@@ -107,7 +107,7 @@ describe('rooms', { concurrency: 3 }, () => {
   });
 
   test('the marker is whole on a sharp screen', async t => {
-    const p = await person(t, { sharp: true }); await p.page.evaluate(() => __focus.fake('summit', 11, .34, false)); await until('the marker', () => p.page.isVisible('#me')); const m = await p.page.evaluate(() => { const m = document.querySelector('#me'); return [m.width, m.height, m.offsetWidth, m.offsetHeight]; }); assert.deepEqual(m, [300, 300, 200, 200]);
+    const p = await person(t, { sharp: true }); await p.page.evaluate(() => __focus.fake('summit', 11, .34, false)); await until('a square marker, 200 wide', async () => await p.page.evaluate(() => { const m = document.querySelector('#me'); return [m.width, m.height, m.offsetWidth, m.offsetHeight].join(); }) === '300,300,200,200', 6000);
   });
 
   test('looks right, wide and on a phone', { skip: !SHOTS }, async t => {
