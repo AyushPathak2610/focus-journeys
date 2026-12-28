@@ -71,17 +71,37 @@ node --test tests/rooms.test.js
 
 ## Credits
 
-**Method:** the [Pomodoro Technique](https://www.pomodorotechnique.com/) by Francesco Cirillo.
+### Inspired by
 
-**Research on focus, breaks and sound:**
+- **Sound:** [Hyper Focus](https://www.youtube.com/@LabHyperFocus) on YouTube. The drone, ear beat, brown noise and beeps are modelled on [ADHD Focus Music, Pomodoro 25/5 × 4](https://www.youtube.com/watch?v=5OIItr_6otA) and made from scratch in code.
+- **Journeys:** [Faye Can Focus](https://www.youtube.com/@FayeCanFocus) on YouTube, for timers that take you somewhere, like [From Sea To Summit](https://www.youtube.com/watch?v=_pUQ7HwEMS4).
+- **Rhythm:** the [Pomodoro Technique](https://www.pomodorotechnique.com/) by Francesco Cirillo.
 
-- Biwer, F., Wiradhany, W., oude Egbrink, M. and de Bruin, A. (2023). [Understanding effort regulation: Comparing 'Pomodoro' breaks and self-regulated breaks](https://doi.org/10.1111/bjep.12593). *British Journal of Educational Psychology.* Students with planned breaks felt less tired and got similar work done in less time.
-- Albulescu, P. and others (2022). ["Give me a break!" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance](https://doi.org/10.1371/journal.pone.0272460). *PLOS ONE.* Short breaks helped a little with energy and tiredness. The overall effect on performance wasn't clear.
-- Garcia-Argibay, M., Santed, M. and Reales, J. (2019). [Efficacy of binaural auditory beats in cognition, anxiety, and pain perception: a meta-analysis](https://doi.org/10.1007/s00426-018-1066-8). *Psychological Research.* Found a medium benefit overall.
-- Ingendoh, R., Posny, E. and Heine, A. (2023). [Binaural beats to entrain the brain?](https://doi.org/10.1371/journal.pone.0286023) *PLOS ONE.* Found mixed evidence that the beats change brain rhythms.
-- Nigg, J. and others (2024). [Do White Noise or Pink Noise Help With Task Performance in Youth With ADHD or With Elevated Attention Problems?](https://doi.org/10.1016/j.jaac.2023.12.014) *Journal of the American Academy of Child & Adolescent Psychiatry.* A small benefit with ADHD and a small cost without. It found no studies of brown noise, which this app plays.
+None of them are involved in this project.
 
-**Made with:** [Familjen Grotesk](https://fonts.google.com/specimen/Familjen+Grotesk) and [Firebase](https://firebase.google.com/).
+### Studies on this kind of sound
+
+| Study | What it found |
+|---|---|
+| Woods and others (2024). [Rapid modulation in music supports attention in listeners with attentional difficulties](https://doi.org/10.1038/s42003-024-07026-3). *Communications Biology* | Pulses in the beta range helped people with more ADHD symptoms most. It tested music from Brain.fm, where two of the authors worked, not a drone like this one. |
+| Woods and others (2019). [Modulation in background music influences sustained attention](https://arxiv.org/abs/1907.06909). *arXiv preprint* | A pulse of 16 Hz worked best. Also from Brain.fm. |
+| Nigg and others (2024). [Do White Noise or Pink Noise Help With Task Performance in Youth With ADHD or With Elevated Attention Problems?](https://doi.org/10.1016/j.jaac.2023.12.014) *Journal of the American Academy of Child & Adolescent Psychiatry* | A small benefit with ADHD and a small cost without. It found no studies of brown noise, which this app plays. |
+| Garcia-Argibay, Santed and Reales (2019). [Efficacy of binaural auditory beats in cognition, anxiety, and pain perception](https://doi.org/10.1007/s00426-018-1066-8). *Psychological Research* | Across 22 studies, a medium benefit for memory, attention, anxiety and pain. |
+| Robison and others (2022). [The effect of binaural beat stimulation on sustained attention](https://doi.org/10.1007/s00426-021-01524-3). *Psychological Research* | No consistent evidence that 16 Hz beats help sustained attention. |
+| Ingendoh, Posny and Heine (2023). [Binaural beats to entrain the brain?](https://doi.org/10.1371/journal.pone.0286023) *PLOS ONE* | Results disagree on whether the beats change brain rhythms. |
+
+So the science is mixed. The app offers a sound to work to, not a proven treatment.
+
+### Studies on breaks
+
+| Study | What it found |
+|---|---|
+| Biwer and others (2023). [Understanding effort regulation: Comparing 'Pomodoro' breaks and self-regulated breaks](https://doi.org/10.1111/bjep.12593). *British Journal of Educational Psychology* | Students with planned breaks felt less tired and got similar work done in less time. |
+| Albulescu and others (2022). ["Give me a break!"](https://doi.org/10.1371/journal.pone.0272460) *PLOS ONE* | Short breaks helped a little with energy and tiredness. The overall effect on performance wasn't clear. |
+
+### Made with
+
+The pictures were made in Blender and with custom code, and the sound is made in the browser. There are no stock photos, downloaded 3D models or audio samples. The typeface is [Familjen Grotesk](https://fonts.google.com/specimen/Familjen+Grotesk), and shared rooms run on [Firebase](https://firebase.google.com/).
 
 ## Host your own copy
 
