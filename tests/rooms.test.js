@@ -101,8 +101,9 @@ describe('rooms', { concurrency: 3 }, () => {
     assert.deepEqual(p.asked.filter(u => /firebase|:9000|:9099/.test(u)), []);
   });
 
-  test('the guide opens from the start screen and closes again', async t => {
-    const p = await person(t), v = p.page; await v.click('#openHelp'); assert.equal(await v.textContent('#help h2'), 'How it works'); assert.equal(await v.isVisible('#help'), true); await v.click('#help [data-close]'); assert.equal(await v.isVisible('#help'), false); await v.click('#openHelp'); await v.keyboard.press('Escape'); assert.equal(await v.isVisible('#help'), false); await v.click('#start'); await running(p);
+  test('the guide and the credits open from the start screen and close again', async t => {
+    const p = await person(t), v = p.page; await v.click('#openHelp'); assert.equal(await v.textContent('#help h2'), 'How it works'); assert.equal(await v.isVisible('#help'), true); await v.click('#help [data-close]'); assert.equal(await v.isVisible('#help'), false); await v.click('#openHelp'); await v.keyboard.press('Escape'); assert.equal(await v.isVisible('#help'), false);
+    await v.click('#openAbout'); assert.equal(await v.isVisible('#about'), true); for (const l of await v.locator('#about a').all()) { assert.match(await l.getAttribute('href'), /^https:/); assert.equal(await l.getAttribute('target'), '_blank'); } await v.click('#about [data-close]'); await v.click('#start'); await running(p); assert.equal(await v.isVisible('#openAbout'), false, 'out of the way while you focus');
   });
 
   test('the marker is whole on a sharp screen', async t => {
@@ -110,7 +111,7 @@ describe('rooms', { concurrency: 3 }, () => {
   });
 
   test('looks right, wide and on a phone', { skip: !SHOTS }, async t => {
-    const [ann, bob] = await Promise.all([person(t), person(t, { phone: true })]); await shot(ann, '1-solo'); await shot(bob, '1-solo-phone'); for (const [p, n] of [[ann, '1-help'], [bob, '1-help-phone']]) { await p.page.click('#openHelp'); await shot(p, n); await p.page.click('#help [data-close]'); } await ann.page.fill('#task', 'Finish the history essay'); await ann.page.click('#with'); await shot(ann, '2-dialog'); await ann.page.click('#friends [data-close]'); const code = await open(ann, 'Ann');
+    const [ann, bob] = await Promise.all([person(t), person(t, { phone: true })]); await shot(ann, '1-solo'); await shot(bob, '1-solo-phone'); for (const [p, n] of [[ann, '1-help'], [bob, '1-help-phone']]) { await p.page.click('#openHelp'); await shot(p, n); await p.page.click('#help [data-close]'); await p.page.click('#openAbout'); await shot(p, n.replace('help', 'about')); await p.page.click('#about [data-close]'); } await ann.page.fill('#task', 'Finish the history essay'); await ann.page.click('#with'); await shot(ann, '2-dialog'); await ann.page.click('#friends [data-close]'); const code = await open(ann, 'Ann');
     await bob.page.goto(`${SITE}?room=${code}`); await shot(bob, '2-invite-phone'); await join(bob, 'Bob'); await settle(); await shot(ann, '3-lobby-host'); await shot(bob, '3-lobby-guest-phone'); await ann.page.click('#start'); await running(ann, bob); await shot(ann, '4-run-host'); await shot(bob, '4-run-guest-phone'); await ann.page.click('#end'); await shot(ann, '5-end-host'); await ann.page.click('#endYes'); await until('done', async () => (await look(bob)).view === 'done'); await shot(bob, '6-done-guest-phone');
   });
 });

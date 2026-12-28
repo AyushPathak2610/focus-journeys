@@ -96,7 +96,8 @@ label{display:block;color:var(--soft);font-size:15px}
 
 <style>
 dialog{border:0;padding:0;color:var(--ink);background:var(--deep);border-radius:20px;width:min(1040px,94vw);max-height:90vh;box-shadow:0 20px 80px rgba(0,0,0,.5)}dialog::backdrop{background:rgba(0,0,0,.55)}
-@media(hover:none){#keys{display:none}}#help{width:min(580px,94vw)}#help h3{margin:0 0 6px;font-size:18px;line-height:1.2;color:var(--accent)}#help ol,#help ul{margin:0;padding-left:1.25em;display:grid;gap:6px}#help kbd{display:inline-block;min-width:1.9em;padding:0 .45em;border-radius:6px;background:var(--fill);font:inherit;font-weight:700;text-align:center}
+@media(hover:none){#keys{display:none}}.guide{width:min(580px,94vw)}.guide h3{margin:0 0 6px;font-size:18px;line-height:1.2;color:var(--accent)}.guide ol,.guide ul{margin:0;padding-left:1.25em;display:grid;gap:6px}.guide a{color:inherit;text-underline-offset:3px}.guide a:hover{color:var(--accent)}.guide li .soft{display:block;font-size:15px}
+#openAbout{position:fixed;right:18px;bottom:18px;z-index:2;padding:0 14px;font-size:15px;background:color-mix(in srgb,var(--deep) 78%,transparent)}#openAbout:hover{background:var(--deep)}body[data-view=run] #openAbout{display:none}#help kbd{display:inline-block;min-width:1.9em;padding:0 .45em;border-radius:6px;background:var(--fill);font:inherit;font-weight:700;text-align:center}
 #friends{width:min(460px,94vw)}#friends input{width:100%;height:48px;margin-top:4px;padding:0 14px;border:0;border-radius:12px;background:var(--fill)}#friends input::placeholder{color:rgba(255,255,255,.6)}#fCode{text-transform:uppercase;letter-spacing:.12em;font-weight:700}#fCode::placeholder{letter-spacing:0;font-weight:500;text-transform:none}#friends .join{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}#friends .join button{height:48px}#fErr{color:var(--accent);font-weight:600}
 .dlg{padding:clamp(18px,3vw,34px);display:grid;gap:18px}.top{display:flex;justify-content:space-between;align-items:start;gap:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px}
@@ -107,6 +108,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--deep);border-radius:
   .pane,#run{width:100%}
   #setup,#done{inset:40vh 0 0 0;padding:20px 18px 24px;background:var(--deep)}
   #setup .foot{background:var(--deep);z-index:2}
+  #openAbout{right:12px;bottom:calc(60vh + 12px)}
   #run{padding:16px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--deep) 86%,transparent) 0 26vh,color-mix(in srgb,var(--deep) 55%,transparent) 40vh,transparent 58vh);gap:8px}
   #clock{font-size:clamp(64px,19vw,104px)}#rTask{display:none}#news{max-width:none}#news p{font-size:15px}
 }
@@ -120,7 +122,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--deep);border-radius:
   <p class="soft" style="font-size:15px">The beat needs an earphone in each ear. Keep the volume low enough that you forget it’s there.</p>
   <div class="row"><button id="tryIt">Try the focus sound</button><button id="reset">Reset sound</button></div></div></dialog>
 
-<dialog id="help" aria-labelledby="hT"><div class="dlg"><div class="top"><h2 id="hT">How it works</h2><button data-close>Close</button></div>
+<dialog id="help" class="guide" aria-labelledby="hT"><div class="dlg"><div class="top"><h2 id="hT">How it works</h2><button data-close>Close</button></div>
   <section><h3>Start a session</h3><ol>
     <li>Take the journey you’re dealt, or choose another.</li>
     <li>Set how long you want to focus and rest, and how many blocks to do.</li>
@@ -137,6 +139,16 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--deep);border-radius:
     <li>You can change or turn off each sound in <b>Settings</b>.</li>
     <li>If your computer gets warm or slow, choose the <b>Light</b> picture there.</li></ul></section>
   <section id="keys"><h3>Keys during a session</h3><p><kbd>Space</kbd> pause or resume &nbsp; <kbd>F</kbd> full screen &nbsp; <kbd>S</kbd> settings</p></section></div></dialog>
+
+<button id="openAbout">Credits and links</button>
+<dialog id="about" class="guide" aria-labelledby="aT"><div class="dlg"><div class="top"><h2 id="aT">Credits and links</h2><button data-close>Close</button></div>
+  <section><h3>The method</h3><p>Focus blocks with short breaks come from the <a href="https://www.pomodorotechnique.com/" target="_blank" rel="noopener">Pomodoro Technique</a> by Francesco Cirillo.</p></section>
+  <section><h3>Research on focus, breaks and sound</h3><ul>
+    <li><a href="https://doi.org/10.1111/bjep.12593" target="_blank" rel="noopener">Planned or self-chosen breaks</a> (Biwer and others, 2023)<span class="soft">Students with planned breaks felt less tired and got similar work done in less time.</span></li>
+    <li><a href="https://doi.org/10.1371/journal.pone.0272460" target="_blank" rel="noopener">Short breaks</a> (Albulescu and others, 2022)<span class="soft">They help a little with energy and tiredness. The effect on performance overall wasn’t clear.</span></li>
+    <li><a href="https://doi.org/10.1007/s00426-018-1066-8" target="_blank" rel="noopener">Beats between the ears</a> (Garcia-Argibay and others, 2019)<span class="soft">Found a medium benefit across memory, attention, anxiety and pain. <a href="https://doi.org/10.1371/journal.pone.0286023" target="_blank" rel="noopener">A later review</a> found mixed evidence that they change brain rhythms.</span></li>
+    <li><a href="https://doi.org/10.1016/j.jaac.2023.12.014" target="_blank" rel="noopener">Background noise</a> (Nigg and others, 2024)<span class="soft">White and pink noise helped people with ADHD a little, and slightly hurt those without. It found no studies of brown noise, which this app plays, so turn it down in Settings if it doesn’t help you.</span></li></ul></section>
+  <section><h3>Made with</h3><p>The typeface is <a href="https://fonts.google.com/specimen/Familjen+Grotesk" target="_blank" rel="noopener">Familjen Grotesk</a>. Shared rooms run on <a href="https://firebase.google.com/" target="_blank" rel="noopener">Firebase</a>.</p></section></div></dialog>
 
 <dialog id="friends" aria-labelledby="fT"><div class="dlg"><div class="top"><h2 id="fT">Focus with friends</h2><button data-close>Close</button></div>
   <p class="soft" id="fSub"></p>
@@ -663,7 +675,7 @@ const Snd = (() => {
   $('choose').onclick = picker; $('start').onclick = $('again').onclick = start; $('toSetup').onclick = () => view('setup'); $('openShelf').onclick = $('dShelf').onclick = collection; $('openSound').onclick = $('rSound').onclick = openSound;
   $('pause').onclick = () => { R.why = ''; toggle(); }; $('skip').onclick = async () => { if (R.paused) await toggle(false); if (R.room && R.kind === 'break' && R.block + 1 === R.B && R.j + 1 >= R.journeys.length) share(true); if (R) advance(Date.now()); share(); if (R) c.p = progress(); hud(true); }; $('more').onclick = more; $('end').onclick = () => { sure(true); $('endNo').focus(); }; $('endNo').onclick = () => sure(false);
   $('endYes').onclick = async () => { const g = Room.guest; share(true); await stop(); if (g) leaveRoom(); }; $('endMe').onclick = async () => { const w = Room.leave(); await stop(); out(); await w; };
-  $('openHelp').onclick = () => { $('help').showModal(); $('help').scrollTop = 0; };
+  for (const [b, d] of [['openHelp', 'help'], ['openAbout', 'about']]) $(b).onclick = () => { $(d).showModal(); $(d).scrollTop = 0; };
   $('with').onclick = () => { if (!Room.code) friends(); }; $('solo').onclick = () => { if (Room.code) leaveRoom(); }; $('hear').onclick = hear; addEventListener('pointerup', () => { if (!$('hear').hidden) hear(); });
   $('fNew').onclick = () => go(); $('fJoin').onclick = () => go(Room.clean($('fCode').value)); $('fCode').onkeydown = e => { if (e.key === 'Enter') $('fJoin').click(); }; $('fName').onkeydown = e => { if (e.key === 'Enter') $($('fCode').value ? 'fJoin' : 'fNew').click(); };
   $('invite').onclick = async () => { const u = `${location.origin}${location.pathname}?room=${Room.code}`; try { await navigator.clipboard.writeText(u); note('Invite link copied'); } catch { prompt('Copy this link', u); } };

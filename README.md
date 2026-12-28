@@ -69,6 +69,20 @@ node --test tests/rules.test.js
 node --test tests/rooms.test.js
 ```
 
+## Credits
+
+**Method:** the [Pomodoro Technique](https://www.pomodorotechnique.com/) by Francesco Cirillo.
+
+**Research on focus, breaks and sound:**
+
+- Biwer, F., Wiradhany, W., oude Egbrink, M. and de Bruin, A. (2023). [Understanding effort regulation: Comparing 'Pomodoro' breaks and self-regulated breaks](https://doi.org/10.1111/bjep.12593). *British Journal of Educational Psychology.* Students with planned breaks felt less tired and got similar work done in less time.
+- Albulescu, P. and others (2022). ["Give me a break!" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance](https://doi.org/10.1371/journal.pone.0272460). *PLOS ONE.* Short breaks helped a little with energy and tiredness. The overall effect on performance wasn't clear.
+- Garcia-Argibay, M., Santed, M. and Reales, J. (2019). [Efficacy of binaural auditory beats in cognition, anxiety, and pain perception: a meta-analysis](https://doi.org/10.1007/s00426-018-1066-8). *Psychological Research.* Found a medium benefit overall.
+- Ingendoh, R., Posny, E. and Heine, A. (2023). [Binaural beats to entrain the brain?](https://doi.org/10.1371/journal.pone.0286023) *PLOS ONE.* Found mixed evidence that the beats change brain rhythms.
+- Nigg, J. and others (2024). [Do White Noise or Pink Noise Help With Task Performance in Youth With ADHD or With Elevated Attention Problems?](https://doi.org/10.1016/j.jaac.2023.12.014) *Journal of the American Academy of Child & Adolescent Psychiatry.* A small benefit with ADHD and a small cost without. It found no studies of brown noise, which this app plays.
+
+**Made with:** [Familjen Grotesk](https://fonts.google.com/specimen/Familjen+Grotesk) and [Firebase](https://firebase.google.com/).
+
 ## Host your own copy
 
 1. Create a Firebase project with a Realtime Database and anonymous sign-in.
