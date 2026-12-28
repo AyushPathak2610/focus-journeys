@@ -10,7 +10,7 @@ A Pomodoro timer that turns each work session into a journey. Climb a mountain, 
 
 - **24 journeys.** The scene moves forward as you focus. Names, light and goals change every time, and you see every journey once before any comes back.
 - **Your own rhythm.** Focus for 5 to 120 minutes, break for 1 to 45, with up to 12 blocks per journey and 6 journeys in a row.
-- **Sound for concentrating.** A deep drone and quiet brown noise, made in your browser, with separate volume controls.
+- **Sound for concentrating.** A deep drone and quiet brown noise, made in your browser, with separate volume controls. Or mute it and keep only a bell when a break starts and ends.
 - **A collection.** Finished journeys are kept in your browser.
 - **A light mode** that is almost still, for older computers and saving battery.
 

@@ -41,6 +41,7 @@ label{display:block;color:var(--soft);font-size:15px}
 .chips{gap:8px}.chips button{min-height:44px;padding:0 11px;font-size:15px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
 #top{display:grid;grid-template-columns:1fr 48px;gap:8px}#openHelp{padding:0;border-radius:14px;font-size:20px;font-weight:700}
 #mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--fill)}#mode button{min-height:40px;border-radius:10px;background:none}#mode button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
+#mute{width:48px;padding:0;display:grid;place-items:center}#mute svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
 #lobby{padding:14px;border-radius:14px;background:var(--fill);display:grid;gap:10px}#code{font-size:26px;font-weight:700;letter-spacing:.12em;line-height:1.1}#lobby .top{align-items:center}
 .crew{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px;line-height:1.35}.crew b{font-weight:600}.crew span{color:var(--soft)}.crew li{overflow-wrap:anywhere}#crew::before{content:'Focusing with you';color:var(--soft)}
 #note{position:fixed;right:18px;top:18px;z-index:5;max-width:min(320px,calc(100vw - 36px));padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--deep) 88%,#fff 12%);font-size:15px}
@@ -56,7 +57,7 @@ label{display:block;color:var(--soft);font-size:15px}
   <div class="row chips" id="presets" role="group" aria-label="Session presets"></div>
   <div class="steps" id="steps"></div>
   <p id="total" class="soft"></p>
-  <div class="row foot"><button class="go" id="start">Start focusing</button><p id="wait" class="kind" hidden></p><button id="openSound">Settings</button></div>
+  <div class="row foot"><button class="go" id="start">Start focusing</button><p id="wait" class="kind" hidden></p><button id="openSound">Settings</button><button id="mute" aria-pressed="false" aria-label="Mute the background sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button></div>
   <button class="plain" id="openShelf" style="align-self:flex-start"></button>
 </main>
 
@@ -80,7 +81,7 @@ label{display:block;color:var(--soft);font-size:15px}
   <ul class="crew" id="crew" aria-label="Focusing with you" hidden></ul>
   <div id="news"></div>
   <div id="controls" class="row">
-    <button id="hear" hidden>Turn on sound</button><button id="pause">Pause</button><button id="skip">Skip</button><button id="more">+5 min</button><button id="rSound">Settings</button><button id="full">Full screen</button><button id="end">End</button>
+    <button id="hear" hidden>Turn on sound</button><button id="pause">Pause</button><button id="skip">Skip</button><button id="more">+5 min</button><button id="rSound">Settings</button><button id="rMute">Mute</button><button id="full">Full screen</button><button id="end">End</button>
     <span id="sure" class="row" hidden><button id="endYes" class="go" style="min-height:44px;font-size:16px;padding:0 18px">End and save</button><button id="endMe" hidden>Leave, they carry on</button><button id="endNo">Keep going</button></span>
   </div>
 </section>
@@ -120,6 +121,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--deep);border-radius:
 <dialog id="shelf" aria-labelledby="shelfT"><div class="dlg"><div class="top"><div><h2 id="shelfT"></h2><p class="soft" id="shelfS"></p></div><button data-close>Close</button></div><div class="cards" id="cards"></div></div></dialog>
 <dialog id="sound" aria-labelledby="soundT"><div class="dlg"><div class="top"><h2 id="soundT">Sound and picture</h2><button data-close>Close</button></div>
   <label for="motion">Picture<select id="motion"><option value="full">Moving: water, mist, stars and break treats</option><option value="light">Light: almost still, easiest on battery</option></select></label>
+  <label for="hears">What you hear<select id="hears"><option value="all">Background sound and signals</option><option value="bells">Only a bell when a break starts and ends</option></select></label>
   <div id="sliders" style="display:grid;gap:10px"></div>
   <div class="two"><label for="beat">Beat between your ears<select id="beat"><option value="14">14 Hz, as measured in the video</option><option value="15">15 Hz, as the title says</option><option value="10">10 Hz, calmer</option><option value="40">40 Hz, faster</option><option value="0">Off</option></select></label><label for="cue">Change signal<select id="cue"><option value="beep">Short beep</option><option value="bells">Soft bells</option></select></label></div>
   <p class="soft" style="font-size:15px">The beat needs an earphone in each ear. Keep the volume low enough that you forget it’s there.</p>
@@ -139,9 +141,10 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--deep);border-radius:
   <section><h3>Good to know</h3><ul>
     <li>If you close the page during a solo session, it waits for you, paused.</li>
     <li>Ending early still saves what you’ve done.</li>
-    <li>You can change or turn off each sound in <b>Settings</b>.</li>
+    <li>Prefer quiet? The speaker button mutes the background and keeps a bell for when a break starts and ends.</li>
+    <li>You can adjust each sound in <b>Settings</b>.</li>
     <li>If your computer gets warm or slow, choose the <b>Light</b> picture there.</li></ul></section>
-  <section id="keys"><h3>Keys during a session</h3><p><kbd>Space</kbd> pause or resume &nbsp; <kbd>F</kbd> full screen &nbsp; <kbd>S</kbd> settings</p></section></div></dialog>
+  <section id="keys"><h3>Keys during a session</h3><p><kbd>Space</kbd> pause or resume &nbsp; <kbd>F</kbd> full screen &nbsp; <kbd>S</kbd> settings &nbsp; <kbd>M</kbd> mute</p></section></div></dialog>
 
 <button id="openAbout">Credits and links</button>
 <dialog id="about" class="guide" aria-labelledby="aT"><div class="dlg"><div class="top"><h2 id="aT">Credits and links</h2><button data-close>Close</button></div>
@@ -453,7 +456,7 @@ const Stage = (() => {
 const Snd = (() => {
   const SR = 24000, db = v => 10 ** (v / 20);
   const PARTS = { 2: -42, 3: -37, 4: -26, 5: -43, 6: -29, 7: -53, 8: -35, 9: -46, 10: -53, 12: -36, 16: -52, 18: -57, 24: -67 };
-  const user = { vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 14, cue: 'beep' };
+  const user = { vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 14, cue: 'beep', mute: false };
   let ctx, n, loops, making, now = null;
 
   // Blend the tail of a take into its head so the loop has no seam.
@@ -483,23 +486,24 @@ const Snd = (() => {
 
   const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
   function wire() {
-    n = { out: gain(0), gate: gain(1), drone: gain(0), uDrone: gain(1), shelf: ctx.createBiquadFilter(), nf: gain(0), uf: gain(1), nb: gain(0), ub: gain(1), ears: gain(0), uEars: gain(1), cue: gain(1) };
+    n = { out: gain(0), gate: gain(1), drone: gain(0), uDrone: gain(0), shelf: ctx.createBiquadFilter(), nf: gain(0), uf: gain(0), nb: gain(0), ub: gain(0), ears: gain(0), uEars: gain(0), cue: gain(1) };
     n.shelf.type = 'highshelf'; n.shelf.frequency.value = 350; n.gate.connect(n.out).connect(ctx.destination);
     const play = (buf, to, g = 1) => { const s = ctx.createBufferSource(), k = gain(g); s.buffer = buf; s.loop = true; s.connect(k).connect(to); s.start(0, Math.random() * buf.duration); };
     play(loops.a, n.uDrone); play(loops.b, n.uDrone); play(loops.air, n.uDrone, db(-57)); n.uDrone.connect(n.shelf).connect(n.drone).connect(n.gate);
     play(loops.brown, n.nf, 1); play(loops.brown, n.nb, 1); n.nf.connect(n.uf).connect(n.gate); n.nb.connect(n.ub).connect(n.gate);
-    const j = ctx.createChannelMerger(2); n.osc = [0, 1].map(ear => { const o = ctx.createOscillator(); o.connect(j, 0, ear); o.start(); return o; }); j.connect(n.uEars).connect(n.ears).connect(n.gate); n.cue.connect(n.gate); apply();
+    const j = ctx.createChannelMerger(2); n.osc = [0, 1].map(ear => { const o = ctx.createOscillator(); o.connect(j, 0, ear); o.start(); return o; }); j.connect(n.uEars).connect(n.ears).connect(n.gate); n.cue.connect(n.gate);
+    n.awake = ctx.createConstantSource(); n.awake.offset.value = 0; n.awake.connect(ctx.destination); n.awake.start(); apply();
   }
   function apply() {
-    if (!n) return; const t = ctx.currentTime, to = (p, v) => p.setTargetAtTime(v, t, .04), u = user;
-    to(n.out.gain, u.vol / 50 * 1.41); to(n.uDrone.gain, u.drone / 100); to(n.uf.gain, db(-39) * u.fnoise / 100); to(n.ub.gain, db(-27.5) * u.bnoise / 100); to(n.uEars.gain, u.beat ? db(-39.5) * u.ears / 100 : 0); to(n.cue.gain, u.chime / 100); to(n.shelf.gain, u.bright);
+    if (!n) return; const t = ctx.currentTime, to = (p, v) => p.setTargetAtTime(v, t, .04), u = user, bed = u.mute ? 0 : 1;   // muted: only the bells, and louder, as nothing else tells you the sound is up
+    to(n.out.gain, u.vol / 50 * 1.41); to(n.uDrone.gain, bed * u.drone / 100); to(n.uf.gain, bed * db(-39) * u.fnoise / 100); to(n.ub.gain, bed * db(-27.5) * u.bnoise / 100); to(n.uEars.gain, u.beat ? bed * db(-39.5) * u.ears / 100 : 0); to(n.cue.gain, (u.mute ? 3 : 1) * u.chime / 100); to(n.shelf.gain, u.bright);
     n.osc[0].frequency.setTargetAtTime(100, t, .01); n.osc[1].frequency.setTargetAtTime(100 + (+u.beat || 14), t, .01);
   }
   const hold = p => { const t = ctx.currentTime, v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); };
   const slide = (p, from, at, to, dur) => { const t = ctx.currentTime + at; if (at > 0) p.setValueAtTime(from, t); p.linearRampToValueAtTime(to, t + Math.max(.05, dur)); };
   function cue(at) {
     const t = ctx.currentTime + at, note = (f, s, len, lev, soft) => { const o = ctx.createOscillator(), g = gain(0); o.frequency.value = f; o.connect(g).connect(n.cue); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(lev, s + (soft ? .02 : .006)); if (soft) g.gain.exponentialRampToValueAtTime(1e-4, s + len); else { g.gain.setValueAtTime(lev, s + len - .006); g.gain.linearRampToValueAtTime(0, s + len); } o.start(s); o.stop(s + len + .05); };
-    if (user.cue === 'bells') { note(392, t, 3.5, .03, 1); note(588, t + .4, 4, .024, 1); } else note(1000, t, .24, db(-35.5));
+    if (user.cue === 'bells' || user.mute) { note(392, t, 3.5, .03, 1); note(588, t + .4, 4, .024, 1); } else note(1000, t, .24, db(-35.5));
   }
   return {
     user, get ctx() { return ctx; }, get nodes() { return n; }, make,
@@ -507,13 +511,14 @@ const Snd = (() => {
     async start() { ctx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); await ctx.resume(); loops ||= await (making ||= make().catch(e => { making = null; throw e; })); if (!n) wire(); },
     // left = seconds remaining in this phase; quick = picking up after a pause
     phase(kind, left, { quick = false, sound = !quick } = {}) {
-      if (!n) return; now = kind; [n.drone, n.nf, n.nb, n.ears].forEach(g => hold(g.gain)); const q = quick ? 1.5 : 0;
+      if (!n) return; now = kind; n.awake.offset.setTargetAtTime(5e-4, ctx.currentTime, .1);   // a steady level has no tone to hear, but Chrome sees a tab that plays something (above -72 dB) and doesn't slow it down
+      [n.drone, n.nf, n.nb, n.ears].forEach(g => hold(g.gain)); const q = quick ? 1.5 : 0;
       if (kind === 'focus') { slide(n.drone.gain, 0, 0, 1, q || (n.drone.gain.value > .5 ? .5 : 5)); slide(n.nf.gain, 0, 0, 1, q || 3); slide(n.nb.gain, 0, 0, 0, q || 1); slide(n.ears.gain, 0, 0, 1, q || 8); }
       else { const back = Math.min(9, left * .3), out = quick ? 1.5 : Math.min(10, left * .25), wait = quick ? 0 : Math.min(3, left * .05), from = n.drone.gain.value; slide(n.ears.gain, 0, 0, 0, .3); slide(n.nf.gain, 0, 0, 0, q || 5); slide(n.nb.gain, 0, 0, 1, q || Math.min(5, left * .2)); if (wait) n.drone.gain.setValueAtTime(from, ctx.currentTime + wait); n.drone.gain.linearRampToValueAtTime(0, ctx.currentTime + wait + out);
         if (left > back + 2) { slide(n.drone.gain, 0, left - back, 1, back - .5); slide(n.nb.gain, 1, left - back * .66, 0, back * .6); slide(n.nf.gain, 0, left - back * .66, 1, back * .6); } }
       if (sound) cue(.3);
     },
-    rest() { if (n) { [n.drone, n.nf, n.nb, n.ears].forEach(g => { hold(g.gain); slide(g.gain, 0, 0, 0, 2.5); }); now = null; } },
+    rest() { if (n) { [n.drone, n.nf, n.nb, n.ears].forEach(g => { hold(g.gain); slide(g.gain, 0, 0, 0, 2.5); }); n.awake.offset.setTargetAtTime(0, ctx.currentTime, .1); now = null; } },
     async pause() { if (!n) return; hold(n.gate.gain); slide(n.gate.gain, 0, 0, 0, .35); await new Promise(r => setTimeout(r, 420)); if (n.gate.gain.value < .02) ctx.suspend(); },
     async resume() { if (!n) return; await ctx.resume(); hold(n.gate.gain); slide(n.gate.gain, 0, 0, 1, .8); },
     cue: () => n && cue(.02)
@@ -529,7 +534,7 @@ const Snd = (() => {
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
   // ---------- saved things
-  const KEY = 'focus-journeys-v1', DEF = { focus: 50, brk: 10, blocks: 3, chain: 1, task: '', vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 14, cue: 'beep', motion: 'full' };
+  const KEY = 'focus-journeys-v1', DEF = { focus: 50, brk: 10, blocks: 3, chain: 1, task: '', vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 14, cue: 'beep', motion: 'full', mute: false };
   let S = { set: { ...DEF }, deck: [], last: '', next: null, hist: [], run: null };
   try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = { ...S, ...o, set: { ...DEF, ...o.set } }; } catch { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
@@ -572,12 +577,12 @@ const Snd = (() => {
     else if (R.block + 1 < R.B) { R.block++; setPhase('focus', at); }
     else if (R.room && R.j + 1 < R.journeys.length) { const { room, sid, journeys, awake } = R, j = R.j + 1, q = journeys[j]; begin(q.type, q.seed, journeys.length - j, at, { blocks: R.B, focus: R.focus, brk: R.brk }); Object.assign(R, { room, sid, journeys, j, awake }); show(R.type, R.seed, R.B); drawRun(); }
     else if (!R.room && R.chain > 1) { begin(S.next.type, S.next.seed, R.chain - 1); show(R.type, R.seed, R.B); drawRun(); }
-    else return finish();
+    else { Snd.cue(); return finish(); }
     R.held = 0; Snd.phase(R.kind, left() / 1000); hud(true); save();
   }
   function finish() { const r = R; R = S.run = null; Snd.rest(); save(); $('dKind').textContent = r.p === undefined ? 'Journey complete' : 'Saved to your collection'; $('dName').textContent = c.j.name; $('dSum').textContent = `${time(Math.round(r.done / MIN))} of focus over ${r.block + 1} ${r.block ? 'blocks' : 'block'}.`; upNext(); view('done'); show(r.type, r.seed, r.B); c.p = r.p ?? 1; c.rest = true; c.treat = treat(c, r.block); }
   const upNext = () => { const q = picked(); offer(q); $('dNext').textContent = `Up next, something different: ${T[q.type].kind.toLowerCase()}. ${plan(q.type, q.seed, q.blocks).name}.`; };
-  async function start() { if (Room.guest) return; const b = $('start'); b.disabled = $('again').disabled = true; const w = b.textContent; b.textContent = 'Tuning the sound…'; S.set.task = $('task').value.trim(); try { await Snd.start(); await Snd.resume(); } catch (e) { console.warn('No sound here:', e); } b.textContent = w; b.disabled = $('again').disabled = false; if (R || Room.guest) return; const line = Room.code && lineup(S.set.chain); begin(S.next.type, S.next.seed, S.set.chain); if (line) { Object.assign(R, { room: Room.code, sid: R.id, journeys: line, j: 0 }); Room.tell(S.set.task); share(); } Snd.phase('focus', left() / 1000); view('run'); show(R.type, R.seed, R.B); drawRun(); save(); try { navigator.wakeLock?.request('screen').catch(() => { }); } catch { } }
+  async function start() { if (Room.guest) return; const b = $('start'); b.disabled = $('again').disabled = true; const w = b.textContent; b.textContent = S.set.mute ? 'Starting…' : 'Tuning the sound…'; S.set.task = $('task').value.trim(); try { await Snd.start(); await Snd.resume(); } catch (e) { console.warn('No sound here:', e); } b.textContent = w; b.disabled = $('again').disabled = false; if (R || Room.guest) return; const line = Room.code && lineup(S.set.chain); begin(S.next.type, S.next.seed, S.set.chain); if (line) { Object.assign(R, { room: Room.code, sid: R.id, journeys: line, j: 0 }); Room.tell(S.set.task); share(); } Snd.phase('focus', left() / 1000, { sound: !S.set.mute }); view('run'); show(R.type, R.seed, R.B); drawRun(); save(); try { navigator.wakeLock?.request('screen').catch(() => { }); } catch { } }
   async function toggle(force) { if (!R) return; const pause = force ?? !R.paused; if (pause === R.paused) return; if (pause) { R.left = left(); R.paused = true; R.stop = Date.now(); Snd.pause(); } else { try { await Snd.start(); } catch { } R.held = (R.held || 0) + (Date.now() - (R.stop || Date.now())); R.endAt = Date.now() + R.left; R.paused = false; lastTick = Date.now(); Snd.resume(); Snd.phase(R.kind, R.left / 1000, { quick: true }); } hud(true); save(); share(); }
   const more = () => { if (R.kind === 'focus') { R.from = progress(); const l = left() + 5 * MIN, end = (R.block + 1) / R.B; R.from = clamp(R.from, 0, end); R.span = l; if (R.paused) R.left = l; else R.endAt = Date.now() + l; } else { if (R.paused) R.left += 5 * MIN; else R.endAt += 5 * MIN; if (!R.paused) Snd.phase('break', left() / 1000, { quick: true }); } hud(true); save(); share(); };
   async function stop() { if (R?.paused) await Snd.resume(); if (!R) return; const p = progress(); if (R.kind === 'focus') R.done += spent(R.paused ? R.stop : Date.now()); if (!R.saved && (R.done >= MIN || p > .02)) keep(p); if (p < 1) R.p = p; finish(); }
@@ -679,16 +684,18 @@ const Snd = (() => {
   // ---------- sound panel
   const SL = [['vol', 'Volume', 0, 100, '%'], ['drone', 'Drone', 0, 200, '%'], ['bright', 'Warm to bright', -8, 10, ''], ['ears', 'Ear beat', 0, 300, '%'], ['fnoise', 'Brown noise while focusing', 0, 400, '%'], ['bnoise', 'Brown noise in breaks', 0, 150, '%'], ['chime', 'Change signal', 0, 300, '%']];
   $('sliders').append(...SL.map(([k, n, lo, hi, u]) => { const i = el('input', { id: 's-' + k, type: 'range', min: lo, max: hi }), o = el('output'); i.oninput = () => { S.set[k] = +i.value; Snd.set(k, +i.value); o.textContent = i.value + u; }; i.onchange = save; return el('div', { className: 'sl' }, el('label', { htmlFor: i.id, textContent: n }), o, i); }));
-  const syncSound = () => { SL.forEach(([k, , , , u]) => { $('s-' + k).value = S.set[k]; $('s-' + k).previousSibling.textContent = S.set[k] + u; Snd.set(k, S.set[k]); }); $('motion').value = S.set.motion; for (const k of ['beat', 'cue']) { $(k).value = S.set[k]; Snd.set(k, k === 'beat' ? +S.set[k] : S.set[k]); } };
+  const syncSound = () => { const m = S.set.mute; Snd.set('mute', m); $('hears').value = m ? 'bells' : 'all'; $('mute').setAttribute('aria-pressed', m); $('mute').title = m ? 'Turn the background sound on' : 'Mute the background sound'; $('rMute').textContent = m ? 'Unmute' : 'Mute'; $('tryIt').textContent = m ? 'Try the bells' : 'Try the focus sound'; SL.forEach(([k, , , , u]) => { $('s-' + k).value = S.set[k]; $('s-' + k).previousSibling.textContent = S.set[k] + u; Snd.set(k, S.set[k]); }); $('motion').value = S.set.motion; for (const k of ['beat', 'cue']) { $(k).value = S.set[k]; Snd.set(k, k === 'beat' ? +S.set[k] : S.set[k]); } };
   $('motion').onchange = e => { S.set.motion = e.target.value; S.set.picked = true; setMotion(); save(); };
   $('beat').onchange = e => { S.set.beat = +e.target.value; Snd.set('beat', S.set.beat); save(); }; $('cue').onchange = e => { S.set.cue = e.target.value; Snd.set('cue', S.set.cue); Snd.cue(); save(); };
-  $('reset').onclick = () => { for (const k of [...SL.map(q => q[0]), 'beat', 'cue']) S.set[k] = DEF[k]; syncSound(); save(); };
+  $('reset').onclick = () => { for (const k of [...SL.map(q => q[0]), 'beat', 'cue', 'mute']) S.set[k] = DEF[k]; syncSound(); save(); };
   let trying = false; const tryOff = () => { if (trying) { trying = false; $('tryIt').textContent = 'Try the focus sound'; if (!R) Snd.rest(); } };
-  $('tryIt').onclick = async () => { if (trying) return tryOff(); $('tryIt').textContent = 'Tuning…'; try { await Snd.start(); await Snd.resume(); Snd.phase('focus', 3000, { sound: true, quick: true }); trying = true; $('tryIt').textContent = 'Stop'; } catch { $('tryIt').textContent = 'No sound available here'; } };
+  $('tryIt').onclick = async () => { if (trying) return tryOff(); if (S.set.mute) { try { await Snd.start(); await Snd.resume(); Snd.cue(); } catch { $('tryIt').textContent = 'No sound available here'; } return; } $('tryIt').textContent = 'Tuning…'; try { await Snd.start(); await Snd.resume(); Snd.phase('focus', 3000, { sound: true, quick: true }); trying = true; $('tryIt').textContent = 'Stop'; } catch { $('tryIt').textContent = 'No sound available here'; } };
+  const setMute = on => { S.set.mute = on; Snd.set('mute', on); syncSound(); save(); note(on ? 'Muted. You’ll still hear a bell when a break starts and ends.' : 'Background sound on'); };
+  $('mute').onclick = $('rMute').onclick = () => setMute(!S.set.mute); $('hears').onchange = e => setMute(e.target.value === 'bells');
   const openSound = () => { $('tryIt').hidden = !!R; $('sound').showModal(); }; $('sound').onclose = tryOff;
 
   // ---------- buttons and keys
-  const sure = on => { $('sure').hidden = !on; for (const k of ['pause', 'skip', 'more', 'rSound', 'full', 'end']) $(k).hidden = on || (k === 'full' && !document.fullscreenEnabled) || (Room.guest && ['pause', 'skip', 'more'].includes(k)); };
+  const sure = on => { $('sure').hidden = !on; for (const k of ['pause', 'skip', 'more', 'rSound', 'rMute', 'full', 'end']) $(k).hidden = on || (k === 'full' && !document.fullscreenEnabled) || (Room.guest && ['pause', 'skip', 'more'].includes(k)); };
   $('another').onclick = () => { S.deck.push(S.deck.shift()); S.next = { type: S.deck[0], seed: seed() }; lapse = loops = 0; setup(); };
   $('choose').onclick = picker; $('start').onclick = $('again').onclick = start; $('toSetup').onclick = () => view('setup'); $('openShelf').onclick = $('dShelf').onclick = collection; $('openSound').onclick = $('rSound').onclick = openSound;
   $('pause').onclick = () => { R.why = ''; toggle(); }; $('skip').onclick = async () => { if (R.paused) await toggle(false); if (R.room && R.kind === 'break' && R.block + 1 === R.B && R.j + 1 >= R.journeys.length) share(true); if (R) advance(Date.now()); share(); if (R) c.p = progress(); hud(true); }; $('more').onclick = more; $('end').onclick = () => { sure(true); $('endNo').focus(); }; $('endNo').onclick = () => sure(false);
@@ -702,12 +709,14 @@ const Snd = (() => {
   document.addEventListener('fullscreenchange', () => $('full').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen');
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close()); document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
   $('task').oninput = () => { S.set.task = $('task').value; save(); };
-  addEventListener('keydown', e => { if (/INPUT|SELECT|BUTTON/.test(e.target.tagName) || document.querySelector('dialog[open]') || !R || e.metaKey || e.ctrlKey) return; if (e.key === ' ') { e.preventDefault(); if (!Room.guest) toggle(); } if (e.key === 'f' && document.fullscreenEnabled) $('full').click(); if (e.key === 's') openSound(); });
+  addEventListener('keydown', e => { if (/INPUT|SELECT|BUTTON/.test(e.target.tagName) || document.querySelector('dialog[open]') || !R || e.metaKey || e.ctrlKey) return; if (e.key === ' ') { e.preventDefault(); if (!Room.guest) toggle(); } if (e.key === 'f' && document.fullscreenEnabled) $('full').click(); if (e.key === 's') openSound(); if (e.key === 'm') setMute(!S.set.mute); });
   let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (R && !R.paused && $('sure').hidden && $('hear').hidden && !document.querySelector('dialog[open]')) document.body.classList.add('idle'); }, 4500); }; for (const x of ['pointermove', 'pointerdown', 'keydown']) addEventListener(x, wake, { passive: true });
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (c) { show(c.type, c.seed, c.B); hud(true); } }, 120); });
 
   // ---------- the heartbeat: time four times a second, picture about fourteen
-  setInterval(() => { const n = Date.now(); if (R && !R.paused) { if (n - lastTick > 95000 && R.room) away(lastTick); else if (n - lastTick > 95000) { R.endAt += n - lastTick; R.held = (R.held || 0) + n - lastTick; R.why = 'Paused while your laptop was asleep'; toggle(true); } let guard = 0; while (R && !R.paused && R.endAt <= n && guard++ < 50) advance(R.endAt); hud(); } lastTick = n; }, 250);
+  const beat = () => { const n = Date.now(); if (R && !R.paused) { if (n - lastTick > 95000 && R.room) away(lastTick); else if (n - lastTick > 95000) { R.endAt += n - lastTick; R.held = (R.held || 0) + n - lastTick; R.why = 'Paused while your laptop was asleep'; toggle(true); } let guard = 0; while (R && !R.paused && R.endAt <= n && guard++ < 50) advance(R.endAt); hud(); } lastTick = n; }; setInterval(beat, 250);
+  // Should the tab be slowed down all the same, say because sound is blocked: a worker's timers keep their pace.
+  try { new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 1000)']))).onmessage = () => { if (document.hidden) beat(); }; } catch { }
   setInterval(() => { if (R) { if (!R.paused) R.left = left(); if (R.room) R.seen = Date.now(); save(); } else if (document.body.dataset.view === 'setup') $('total').textContent = $('total').textContent.replace(/Done by .*/, `Done by ${clock(new Date(Date.now() + (picked().focus + picked().brk) * picked().blocks * picked().chain * MIN))}.`); }, 5000);
   // Quiet on the laptop: 12 pictures a second while you focus, 20 when there is something to watch, one a second in light mode, none in a hidden tab.
   const setMotion = () => { calm = quiet.matches || S.set.motion === 'light'; if (c) c.still = calm; }; quiet.addEventListener?.('change', setMotion);
