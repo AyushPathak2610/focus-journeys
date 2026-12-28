@@ -101,12 +101,16 @@ describe('rooms', { concurrency: 3 }, () => {
     assert.deepEqual(p.asked.filter(u => /firebase|:9000|:9099/.test(u)), []);
   });
 
+  test('the guide opens from the start screen and closes again', async t => {
+    const p = await person(t), v = p.page; await v.click('#openHelp'); assert.equal(await v.textContent('#help h2'), 'How it works'); assert.equal(await v.isVisible('#help'), true); await v.click('#help [data-close]'); assert.equal(await v.isVisible('#help'), false); await v.click('#openHelp'); await v.keyboard.press('Escape'); assert.equal(await v.isVisible('#help'), false); await v.click('#start'); await running(p);
+  });
+
   test('the marker is whole on a sharp screen', async t => {
     const p = await person(t, { sharp: true }); await p.page.evaluate(() => __focus.fake('summit', 11, .34, false)); await until('the marker', () => p.page.isVisible('#me')); const m = await p.page.evaluate(() => { const m = document.querySelector('#me'); return [m.width, m.height, m.offsetWidth, m.offsetHeight]; }); assert.deepEqual(m, [300, 300, 200, 200]);
   });
 
   test('looks right, wide and on a phone', { skip: !SHOTS }, async t => {
-    const [ann, bob] = await Promise.all([person(t), person(t, { phone: true })]); await shot(ann, '1-solo'); await shot(bob, '1-solo-phone'); await ann.page.fill('#task', 'Finish the history essay'); await ann.page.click('#with'); await shot(ann, '2-dialog'); await ann.page.click('#friends [data-close]'); const code = await open(ann, 'Ann');
+    const [ann, bob] = await Promise.all([person(t), person(t, { phone: true })]); await shot(ann, '1-solo'); await shot(bob, '1-solo-phone'); for (const [p, n] of [[ann, '1-help'], [bob, '1-help-phone']]) { await p.page.click('#openHelp'); await shot(p, n); await p.page.click('#help [data-close]'); } await ann.page.fill('#task', 'Finish the history essay'); await ann.page.click('#with'); await shot(ann, '2-dialog'); await ann.page.click('#friends [data-close]'); const code = await open(ann, 'Ann');
     await bob.page.goto(`${SITE}?room=${code}`); await shot(bob, '2-invite-phone'); await join(bob, 'Bob'); await settle(); await shot(ann, '3-lobby-host'); await shot(bob, '3-lobby-guest-phone'); await ann.page.click('#start'); await running(ann, bob); await shot(ann, '4-run-host'); await shot(bob, '4-run-guest-phone'); await ann.page.click('#end'); await shot(ann, '5-end-host'); await ann.page.click('#endYes'); await until('done', async () => (await look(bob)).view === 'done'); await shot(bob, '6-done-guest-phone');
   });
 });
