@@ -123,7 +123,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--deep);border-radius:
   <label for="motion">Picture<select id="motion"><option value="full">Moving: water, mist, stars and break treats</option><option value="light">Light: almost still, easiest on battery</option></select></label>
   <label for="hears">What you hear<select id="hears"><option value="all">Background sound and signals</option><option value="bells">Only a bell when a break starts and ends</option></select></label>
   <div id="sliders" style="display:grid;gap:10px"></div>
-  <div class="two"><label for="beat">Beat between your ears<select id="beat"><option value="14">14 Hz, as measured in the video</option><option value="15">15 Hz, as the title says</option><option value="10">10 Hz, calmer</option><option value="40">40 Hz, faster</option><option value="0">Off</option></select></label><label for="cue">Change signal<select id="cue"><option value="beep">Short beep</option><option value="bells">Soft bells</option></select></label></div>
+  <div class="two"><label for="beat">Beat between your ears<select id="beat"><option value="15">15 Hz, as in the video’s title</option><option value="14">14 Hz, as measured in the video</option><option value="10">10 Hz, calmer</option><option value="40">40 Hz, faster</option><option value="0">Off</option></select></label><label for="cue">Change signal<select id="cue"><option value="beep">Short beep</option><option value="bells">Soft bells</option></select></label></div>
   <p class="soft" style="font-size:15px">The beat needs an earphone in each ear. Keep the volume low enough that you forget it’s there.</p>
   <div class="row"><button id="tryIt">Try the focus sound</button><button id="reset">Reset sound</button></div></div></dialog>
 
@@ -456,7 +456,7 @@ const Stage = (() => {
 const Snd = (() => {
   const SR = 24000, db = v => 10 ** (v / 20);
   const PARTS = { 2: -42, 3: -37, 4: -26, 5: -43, 6: -29, 7: -53, 8: -35, 9: -46, 10: -53, 12: -36, 16: -52, 18: -57, 24: -67 };
-  const user = { vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 14, cue: 'beep', mute: false };
+  const user = { vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 15, cue: 'beep', mute: false };
   let ctx, n, loops, making, now = null;
 
   // Blend the tail of a take into its head so the loop has no seam.
@@ -497,7 +497,7 @@ const Snd = (() => {
   function apply() {
     if (!n) return; const t = ctx.currentTime, to = (p, v) => p.setTargetAtTime(v, t, .04), u = user, bed = u.mute ? 0 : 1;   // muted: only the bells, and louder, as nothing else tells you the sound is up
     to(n.out.gain, u.vol / 50 * 1.41); to(n.uDrone.gain, bed * u.drone / 100); to(n.uf.gain, bed * db(-39) * u.fnoise / 100); to(n.ub.gain, bed * db(-27.5) * u.bnoise / 100); to(n.uEars.gain, u.beat ? bed * db(-39.5) * u.ears / 100 : 0); to(n.cue.gain, (u.mute ? 3 : 1) * u.chime / 100); to(n.shelf.gain, u.bright);
-    n.osc[0].frequency.setTargetAtTime(100, t, .01); n.osc[1].frequency.setTargetAtTime(100 + (+u.beat || 14), t, .01);
+    n.osc[0].frequency.setTargetAtTime(100, t, .01); n.osc[1].frequency.setTargetAtTime(100 + (+u.beat || 15), t, .01);
   }
   const hold = p => { const t = ctx.currentTime, v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); };
   const slide = (p, from, at, to, dur) => { const t = ctx.currentTime + at; if (at > 0) p.setValueAtTime(from, t); p.linearRampToValueAtTime(to, t + Math.max(.05, dur)); };
@@ -534,9 +534,10 @@ const Snd = (() => {
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
   // ---------- saved things
-  const KEY = 'focus-journeys-v1', DEF = { focus: 50, brk: 10, blocks: 3, chain: 1, task: '', vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 14, cue: 'beep', motion: 'full', mute: false };
+  const KEY = 'focus-journeys-v1', DEF = { focus: 50, brk: 10, blocks: 3, chain: 1, task: '', vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 15, cue: 'beep', motion: 'full', mute: false };
   let S = { set: { ...DEF }, deck: [], last: '', next: null, hist: [], run: null };
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = { ...S, ...o, set: { ...DEF, ...o.set } }; } catch { }
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S = { ...S, ...o, set: { ...DEF, ...o.set } }; if (!o.beat15 && S.set.beat === 14) S.set.beat = 15; } } catch { }
+  S.beat15 = true;   // the ear beat used to start at 14 Hz: move those over once, and leave a 14 picked later alone
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
   let db = null; // inside Claude, finished journeys are also kept with the page itself
   const store = h => db?.collection('finished').doc(h.id).set(h).catch(() => { });

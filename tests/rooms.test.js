@@ -115,6 +115,13 @@ describe('rooms', { concurrency: 3 }, () => {
     await v.click('#again'); await running(p); await v.click('#rMute'); assert.equal(await v.textContent('#rMute'), 'Mute'); await v.waitForTimeout(2500); const now = await v.evaluate(() => Date.now()); await v.waitForTimeout(600); assert.ok(await loud(now) > .02, 'the background is back'); await v.keyboard.press('Escape'); await v.reload(); assert.equal(await v.getAttribute('#mute', 'aria-pressed'), 'false', 'remembered');
   });
 
+  test('the ear beat starts at 15 Hz, and a 14 picked by hand stays', async t => {
+    const p = await person(t), v = p.page, beat = () => v.evaluate(() => [__focus.S.set.beat, Snd.user.beat, +document.querySelector('#beat').value]); assert.deepEqual(await beat(), [15, 15, 15], 'new');
+    await v.evaluate(async () => { await Snd.start(); }); await v.waitForTimeout(300); assert.equal(Math.round(await v.evaluate(() => Snd.nodes.osc[1].frequency.value - Snd.nodes.osc[0].frequency.value)), 15, 'what plays');
+    await v.evaluate(() => { localStorage.setItem('focus-journeys-v1', JSON.stringify({ set: { beat: 14, vol: 30 } })); }); await v.reload(); assert.deepEqual(await beat(), [15, 15, 15], 'saved before the change'); assert.equal(await v.evaluate(() => __focus.S.set.vol), 30, 'the rest is kept');
+    await v.click('#openSound'); await v.selectOption('#beat', '14'); await v.reload(); assert.deepEqual(await beat(), [14, 14, 14], 'picked by hand');
+  });
+
   test('the marker is whole on a sharp screen', async t => {
     const p = await person(t, { sharp: true }); await p.page.evaluate(() => __focus.fake('summit', 11, .34, false)); await until('a square marker, 200 wide', async () => await p.page.evaluate(() => { const m = document.querySelector('#me'); return [m.width, m.height, m.offsetWidth, m.offsetHeight].join(); }) === '300,300,200,200', 6000);
   });
