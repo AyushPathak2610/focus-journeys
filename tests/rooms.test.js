@@ -10,8 +10,8 @@ const ROOMS = process.env.LIVE ? null : { apiKey: 'demo', projectId: 'demo-focus
 let browser; before(async () => { browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] }); }); after(() => browser.close());
 
 // one person: their own storage, their own sign-in and, if asked, a clock that is wrong
-async function person(t, { skew = 0, url = SITE, phone = false } = {}) {
-  const ctx = await browser.newContext({ reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'], ...(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } }) }), errors = [], asked = [];
+async function person(t, { skew = 0, url = SITE, phone = false, sharp = false } = {}) {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', deviceScaleFactor: sharp ? 2 : 1, permissions: ['clipboard-read', 'clipboard-write'], ...(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } }) }), errors = [], asked = [];
   await ctx.addInitScript(({ ROOMS, skew }) => { if (ROOMS) window.ROOMS = ROOMS; { const D = Date, now = () => D.now() + skew + (window.jump || 0); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(now()); } static now() { return now(); } }; } }, { ROOMS, skew });
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message)); page.on('request', r => asked.push(r.url())); page.on('dialog', d => d.dismiss()); page.setDefaultTimeout(20000);
   t.after(async () => { await ctx.close(); assert.deepEqual(errors, [], 'no script errors'); });
@@ -99,6 +99,10 @@ describe('rooms', { concurrency: 3 }, () => {
     await v.click('#skip'); assert.equal((await look(p)).kind, 'break'); await v.click('#skip'); assert.deepEqual([(await look(p)).kind, (await look(p)).block], ['focus', 1]); await v.reload(); assert.equal((await look(p)).paused, true); assert.match(await v.textContent('#paused'), /Picked up where you left off/); await v.click('#pause'); await until('resumed after a reload', async () => !(await look(p)).paused);
     await v.click('#end'); assert.equal(await v.textContent('#endYes'), 'End and save'); assert.equal(await v.isVisible('#endMe'), false); await v.click('#endYes'); assert.equal((await look(p)).view, 'done'); assert.equal(await v.evaluate(() => __focus.S.hist.length), 1); await v.click('#again'); await running(p);
     assert.deepEqual(p.asked.filter(u => /firebase|:9000|:9099/.test(u)), []);
+  });
+
+  test('the marker is whole on a sharp screen', async t => {
+    const p = await person(t, { sharp: true }); await p.page.evaluate(() => __focus.fake('summit', 11, .34, false)); await until('the marker', () => p.page.isVisible('#me')); const m = await p.page.evaluate(() => { const m = document.querySelector('#me'); return [m.width, m.height, m.offsetWidth, m.offsetHeight]; }); assert.deepEqual(m, [300, 300, 200, 200]);
   });
 
   test('looks right, wide and on a phone', { skip: !SHOTS }, async t => {

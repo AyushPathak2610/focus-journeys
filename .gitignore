@@ -3,3 +3,4 @@
 # Firebase CLI logs and cache
 *-debug.log
 .firebase/
+node_modules/

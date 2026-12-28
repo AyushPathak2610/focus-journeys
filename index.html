@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Focus journeys</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="icon.png" type="image/png" sizes="180x180">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="icon.png?v=2" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="icon.png?v=2">
 <meta name="claude:search" content="A Pomodoro focus timer that turns each study or work session into a realistic painted journey: climbing a snowy mountain, walking up rice terraces to a pagoda, crossing rope bridges above the clouds, diving to a trench, flying past the planets, filling a library with books, knitting a blanket, toppling dominoes. 24 journeys, none repeats until all have come up. You choose block lengths and the number of blocks, press start, and a deep drone with quiet brown noise plays while the picture changes. Full-screen scenes, a large clock, break treats and a collection of finished journeys. Also a study timer, ADHD focus timer, gamified pomodoro.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
@@ -348,7 +348,7 @@ const Stage = (() => {
         g.globalAlpha = c.fade; if (c.path) route(c); if (treating) treat(c); g.restore(); g.globalAlpha = 1; }
     }
     const kind = T[c.type].mark, own = !!(c.ready && c.path && kind !== 'train'); if (mc.hidden === own) mc.hidden = !own;
-    if (own) { const sz = kind === 'sub' ? 480 : kind === 'balloon' ? 340 : 200, px = Math.round(sz * c.dpr); if (mc.width !== px) { mc.width = mc.height = px; mc.style.width = mc.style.height = sz + 'px'; } const m = point(c, c.q), x = v.x + m.x * v.w, y = v.y + m.y * v.h, u = clamp(c.box[3] / 900, .6, 1.5); g = G2; g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, sz, sz); g.globalAlpha = c.fade; mc.style.transform = `translate(${x - sz / 2}px,${y - sz / 2}px)`; traveller(c, m, sz / 2, sz / 2, u, T[c.type].line || T[c.type].accent); g.globalAlpha = 1; g = G1; }
+    if (own) { const sz = kind === 'sub' ? 480 : kind === 'balloon' ? 340 : 200, px = Math.round(sz * c.dpr); if (mc.width !== px || mc.height !== px) { mc.width = mc.height = px; mc.style.width = mc.style.height = sz + 'px'; } const m = point(c, c.q), x = v.x + m.x * v.w, y = v.y + m.y * v.h, u = clamp(c.box[3] / 900, .6, 1.5); g = G2; g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, sz, sz); g.globalAlpha = c.fade; mc.style.transform = `translate(${x - sz / 2}px,${y - sz / 2}px)`; traveller(c, m, sz / 2, sz / 2, u, T[c.type].line || T[c.type].accent); g.globalAlpha = 1; g = G1; }
   }
 
   // ---------- the route, its stops and the traveller

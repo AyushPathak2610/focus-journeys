@@ -6,13 +6,16 @@
       "**/.*",
       "**/.*/**",
       "tests/**",
+      "docs/**",
+      "node_modules/**",
+      "README.md",
       "firebase.json",
       "database.rules.json",
       "**/*.log"
     ],
     "headers": [
       {
-        "source": "**/*.@(html|js)",
+        "source": "**/*.@(html|js|svg)",
         "headers": [
           {
             "key": "Cache-Control",
