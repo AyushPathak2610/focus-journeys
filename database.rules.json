@@ -1,0 +1,71 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        // Rooms can't be listed, only opened by code, and a code works for one day.
+        ".read": "auth != null && (!data.exists() || data.child('created').val() > now - 86400000)",
+        // The host may close the room. Everything else is decided below.
+        ".write": "auth != null && !newData.exists() && data.child('host').val() === auth.uid",
+        ".validate": "$code.matches(/^[A-HJKMNP-Z2-9]{6}$/) && newData.hasChildren(['created', 'host'])",
+        "created": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.val() === now"
+        },
+        // Opening a room, handing it to someone in it, or taking over once the host is gone.
+        "host": {
+          ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid && !data.parent().child('created').exists()) || (data.val() === auth.uid && newData.exists() && newData.parent().child('people').child(newData.val()).exists()) || (data.exists() && newData.val() === auth.uid && data.parent().child('people').child(auth.uid).exists() && !data.parent().child('people').child(data.val()).exists()))",
+          ".validate": "newData.isString()"
+        },
+        "people": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name', 'at']) && newData.parent().parent().child('created').val() > now - 86400000",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24" },
+            "task": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "at": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "lobby": {
+          ".write": "auth != null && newData.parent().child('host').val() === auth.uid",
+          ".validate": "newData.hasChildren(['type', 'seed', 'blocks', 'focus', 'brk', 'chain'])",
+          "type": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "seed": { ".validate": "newData.isNumber()" },
+          "blocks": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12" },
+          "focus": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 120" },
+          "brk": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 45" },
+          "chain": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 6" },
+          "$other": { ".validate": false }
+        },
+        "run": {
+          ".write": "auth != null && newData.parent().child('host').val() === auth.uid",
+          ".validate": "newData.hasChildren(['id', 'journeys', 'j', 'B', 'focus', 'brk', 'block', 'kind', 'span', 'from', 'began', 'endAt', 'paused', 'left'])",
+          "id": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "journeys": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-5]$/) && newData.hasChildren(['type', 'seed'])",
+              "type": { ".validate": "newData.isString() && newData.val().length <= 20" },
+              "seed": { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
+            }
+          },
+          "j": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
+          "B": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12" },
+          "focus": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 120" },
+          "brk": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 45" },
+          "block": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 11" },
+          "kind": { ".validate": "newData.val() === 'focus' || newData.val() === 'break'" },
+          "span": { ".validate": "newData.isNumber() && newData.val() > 0" },
+          "from": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+          "began": { ".validate": "newData.isNumber()" },
+          "endAt": { ".validate": "newData.isNumber()" },
+          "paused": { ".validate": "newData.isBoolean()" },
+          "left": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "ended": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

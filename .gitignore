@@ -1,2 +1,5 @@
 # VS Code extension runtime files
 .github/modernize/
+# Firebase CLI logs and cache
+*-debug.log
+.firebase/
