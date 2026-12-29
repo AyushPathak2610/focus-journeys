@@ -109,3 +109,7 @@ The pictures were made in Blender and with custom code, and the sound is made in
 2. Put your web app's settings in `CONFIG` at the top of `room.js`.
 3. Change the project in `.firebaserc` and the site name in `firebase.json`.
 4. Run `npx firebase-tools deploy`.
+
+## License
+
+[MIT](LICENSE)
