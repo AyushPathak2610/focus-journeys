@@ -1,3 +1,5 @@
+<img src="icon.svg" alt="Focus journeys logo" width="96">
+
 # Focus journeys
 
 A Pomodoro timer that turns each work session into a journey. Climb a mountain, ride a night train or fill a library with books while you focus, on your own or in sync with friends.
