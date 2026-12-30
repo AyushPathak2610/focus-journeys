@@ -33,7 +33,7 @@ The host can pause, skip, add time or end the session, or turn on ultra focus fo
 
 ## Your data
 
-Without an account, your collection never leaves your browser. If you choose **Continue with Google**, your name, email, profile picture link and collection are stored in the app's Firebase project, only so your devices can share the collection. Other users can't see them, and friends in a room only see the name you type. Whoever runs the project can. **Delete saved copy** in the collection window removes them.
+Without an account, your collection never leaves your browser. If you choose **Continue with Google**, your name, email, profile picture link and collection are stored in the app's Firebase project, only so your devices can share the collection. Other users can't see them, and friends in a room only see the name you type. Whoever runs the project can. **Delete saved copy** in the collection window removes them. The [privacy page](https://focus-journeys.web.app/privacy.html) has the details.
 
 ## Run it on your computer
 
