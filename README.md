@@ -12,7 +12,7 @@ A Pomodoro timer that turns each work session into a journey. Climb a mountain, 
 - **Your own rhythm.** Focus for 5 to 120 minutes, break for 1 to 45, with up to 12 blocks per journey and 6 journeys in a row.
 - **Ultra focus.** One switch for when you mean it: no pausing and no skipping until the journey is over.
 - **Sound for concentrating.** A deep drone and quiet brown noise, made in your browser, with separate volume controls. Or mute it and keep only a bell when a break starts and ends.
-- **A collection.** Finish a whole journey without skipping and it goes into your collection, kept in your browser.
+- **A collection.** Finish a whole journey without skipping and it goes into your collection, kept in your browser. Sign in with Google if you want it on all your devices.
 - **A light mode** that is almost still, for older computers and saving battery.
 
 ## Focus with friends
@@ -24,6 +24,10 @@ A Pomodoro timer that turns each work session into a journey. Climb a mountain, 
 The host can pause, skip, add time or end the session, or turn on ultra focus for everyone. If the host leaves, someone else in the room takes over. You can invite people after it has started, but whoever joins partway doesn't get that journey in their collection. Anyone with the code can see the names and tasks in the room. Those are removed when people leave, and a code works for 24 hours.
 
 <img src="docs/phone.jpg" alt="The same session on a phone, as a guest" width="260">
+
+## Your data
+
+Without an account, your collection never leaves your browser. If you choose **Continue with Google**, your name, email, profile picture link and collection are stored in the app's Firebase project, only so your devices can share the collection. Nobody else can see them, and friends in a room only see the name you type. **Delete saved copy** in the collection window removes them.
 
 ## Run it on your computer
 
@@ -43,7 +47,8 @@ The app is plain HTML, CSS and JavaScript.
 |---|---|
 | `index.html` | The scenes, sound, timer and screens |
 | `room.js` | Shared rooms, loaded from Firebase only when someone opens one |
-| `database.rules.json` | Who may read and change what in a room |
+| `account.js` | Keeping a collection in a Google account, loaded only when someone opens their collection |
+| `database.rules.json` | Who may read and change what in a room or a collection |
 | `img/` | The painted scenes |
 
 A room shares one small timer record, written only when the host changes something. Each device works out the blocks and breaks from that record using the server's clock, so a wrong computer clock or a short connection drop doesn't put anyone out of step.
@@ -56,7 +61,7 @@ The timer tests need only Node:
 node --test tests/timer.test.js
 ```
 
-The other two also need Java, Chrome and a local copy of Firebase. Start the web server above and the emulators:
+The others also need Java, Chrome and a local copy of Firebase. Start the web server above and the emulators:
 
 ```
 npm install --no-save playwright-core
@@ -68,6 +73,7 @@ Then, in another terminal:
 ```
 node --test tests/rules.test.js
 node --test tests/rooms.test.js
+node --test tests/account.test.js
 ```
 
 ## Credits
@@ -106,7 +112,7 @@ The pictures were made in Blender and with custom code, and the sound is made in
 
 ## Host your own copy
 
-1. Create a Firebase project with a Realtime Database and anonymous sign-in.
+1. Create a Firebase project with a Realtime Database, and turn on anonymous and Google sign-in. Add your site under Authentication, Settings, Authorized domains.
 2. Put your web app's settings in `CONFIG` at the top of `room.js`.
 3. Change the project in `.firebaserc` and the site name in `firebase.json`.
 4. Run `npx firebase-tools deploy`.

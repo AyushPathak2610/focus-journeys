@@ -83,7 +83,7 @@ const Room = (() => {
   }
 
   return {
-    forward, place, clean, valid, enter, leave,
+    forward, place, clean, valid, enter, leave, setup: { CONFIG, SDK },
     get code() { return inside ? code : ''; }, get host() { return inside && host === uid; }, get guest() { return inside && host !== uid; }, get people() { return people; }, get uid() { return uid; }, get offset() { return offset; },
     get list() { return oldest().map(k => ({ ...people[k], me: k === uid, host: k === host })); }, get leader() { return people[host]?.name || ''; },
     now: () => Date.now() + offset,

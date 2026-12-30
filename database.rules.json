@@ -69,6 +69,27 @@
         },
         "$other": { ".validate": false }
       }
+    },
+    // A collection belongs to one Google account. Nobody else can read it, and rooms' nameless guests have none.
+    "collections": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous'",
+        ".validate": "newData.hasChildren()",
+        "$id": {
+          ".validate": "$id.matches(/^[a-z0-9]{6,24}$/) && newData.hasChildren(['type', 'seed', 'B', 'name', 'min', 'p', 'at'])",
+          "type": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "seed": { ".validate": "newData.isNumber()" },
+          "B": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12" },
+          "name": { ".validate": "newData.isString() && newData.val().length <= 80" },
+          "min": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+          "at": { ".validate": "newData.isNumber()" },
+          "part": { ".validate": "newData.isString() && newData.val().length <= 10" },
+          "ultra": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        }
+      }
     }
   }
 }
