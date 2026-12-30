@@ -10,8 +10,9 @@ A Pomodoro timer that turns each work session into a journey. Climb a mountain, 
 
 - **24 journeys.** The scene moves forward as you focus. Names, light and goals change every time, and you see every journey once before any comes back.
 - **Your own rhythm.** Focus for 5 to 120 minutes, break for 1 to 45, with up to 12 blocks per journey and 6 journeys in a row.
+- **Ultra focus.** One switch for when you mean it: no pausing and no skipping until the journey is over.
 - **Sound for concentrating.** A deep drone and quiet brown noise, made in your browser, with separate volume controls. Or mute it and keep only a bell when a break starts and ends.
-- **A collection.** Finished journeys are kept in your browser.
+- **A collection.** Finish a whole journey without skipping and it goes into your collection, kept in your browser.
 - **A light mode** that is almost still, for older computers and saving battery.
 
 ## Focus with friends
@@ -20,7 +21,7 @@ A Pomodoro timer that turns each work session into a journey. Climb a mountain, 
 2. Send the invite link or the six-character code.
 3. Press **Start focusing**. Everyone gets the same journey, clock and breaks.
 
-The host can pause, skip, add time or end the session. If the host leaves, someone else in the room takes over. Anyone with the code can see the names and tasks in the room. Those are removed when people leave, and a code works for 24 hours.
+The host can pause, skip, add time or end the session, or turn on ultra focus for everyone. If the host leaves, someone else in the room takes over. You can invite people after it has started, but whoever joins partway doesn't get that journey in their collection. Anyone with the code can see the names and tasks in the room. Those are removed when people leave, and a code works for 24 hours.
 
 <img src="docs/phone.jpg" alt="The same session on a phone, as a guest" width="260">
 

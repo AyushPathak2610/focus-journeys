@@ -35,6 +35,7 @@
           "focus": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 120" },
           "brk": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 45" },
           "chain": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 6" },
+          "ultra": { ".validate": "newData.isBoolean()" },
           "$other": { ".validate": false }
         },
         "run": {
@@ -62,6 +63,8 @@
           "paused": { ".validate": "newData.isBoolean()" },
           "left": { ".validate": "newData.isNumber() && newData.val() >= 0" },
           "ended": { ".validate": "newData.isBoolean()" },
+          "ultra": { ".validate": "newData.isBoolean()" },
+          "skipped": { ".validate": "newData.isBoolean()" },
           "$other": { ".validate": false }
         },
         "$other": { ".validate": false }

@@ -27,6 +27,8 @@ const running = (...all) => Promise.all(all.map(p => until('the session to be on
 async function together(...all) {   // same scene, same phase, clocks within a second
   const s = await Promise.all(all.map(look)), a = s[0]; for (const b of s) { for (const k of ['type', 'seed', 'B', 'block', 'kind', 'paused', 'sid', 'j', 'name']) assert.equal(b[k], a[k], k); assert.ok(Math.abs(a.left - b.left) < 1000, `clocks ${a.left - b.left} ms apart`); assert.ok(Math.abs(a.p - b.p) < .01, 'same point of the journey'); } return a;
 }
+const skip = async p => { await p.page.click('#skip'); if (await p.page.isVisible('#sure')) await p.page.click('#endYes'); };   // the first skip of a journey asks
+const shelf = p => p.page.evaluate(() => __focus.S.hist.map(h => h.part || 'whole'));   // what became of each journey
 const settle = () => new Promise(r => setTimeout(r, 700));
 const shot = async (p, name) => { if (SHOTS) { await p.page.waitForTimeout(900); await p.page.screenshot({ path: `${SHOTS}/${name}.png` }); } };
 
@@ -43,8 +45,8 @@ describe('rooms', { concurrency: 3 }, () => {
     await ann.page.click('#pause'); await until('pause everywhere', async () => (await Promise.all([bob, cat].map(look))).every(s => s.paused)); await together(ann, bob, cat); assert.equal(await bob.page.textContent('#paused'), 'Paused by Ann');
     await ann.page.click('#pause'); await until('going again', async () => (await Promise.all([bob, cat].map(look))).every(s => !s.paused)); await together(ann, bob, cat);
     const l = (await look(ann)).left; await ann.page.click('#more'); await until('five more minutes', async () => (await Promise.all([bob, cat].map(look))).every(s => s.left > l + 280000)); await together(ann, bob, cat);
-    await ann.page.click('#skip'); await until('the break', async () => (await Promise.all([bob, cat].map(look))).every(s => s.kind === 'break')); await together(ann, bob, cat);
-    await ann.page.click('#skip'); await until('block two', async () => (await Promise.all([bob, cat].map(look))).every(s => s.kind === 'focus' && s.block === 1)); await together(ann, bob, cat);
+    await skip(ann); await until('the break', async () => (await Promise.all([bob, cat].map(look))).every(s => s.kind === 'break')); await together(ann, bob, cat);
+    await skip(ann); await until('block two', async () => (await Promise.all([bob, cat].map(look))).every(s => s.kind === 'focus' && s.block === 1)); await together(ann, bob, cat);
     const dan = await person(t); await join(dan, 'Dan', code); await running(dan); await settle(); await together(ann, bob, cat, dan); assert.ok((await look(dan)).done < 1000, 'a latecomer isn’t credited for what they missed');
     await ann.page.click('#end'); assert.equal(await ann.page.textContent('#endYes'), 'End for everyone'); await ann.page.click('#endYes');
     await until('the end everywhere', async () => (await Promise.all([ann, bob, cat, dan].map(look))).every(s => s.view === 'done')); assert.equal(await ann.page.isVisible('#again'), true); assert.equal(await bob.page.isVisible('#again'), false);
@@ -57,14 +59,14 @@ describe('rooms', { concurrency: 3 }, () => {
     await ann.page.click('#start'); await running(ann, bob); const seen = [[], []], types = [new Set(), new Set()];
     await until('both to finish', async () => { const s = await Promise.all([ann, bob].map(look)); s.forEach((x, i) => { if (x.view !== 'run') return; const k = `${x.j}${x.block}${x.kind}`; if (seen[i][seen[i].length - 1] !== k) seen[i].push(k); types[i].add(x.type + x.seed); }); return s.every(x => x.view === 'done'); }, 50000);
     const all = ['00focus', '00break', '01focus', '01break', '10focus', '10break', '11focus', '11break']; assert.deepEqual(seen[0], all); assert.deepEqual(seen[1], all); assert.deepEqual([...types[1]], [...types[0]]); assert.equal(types[0].size, 2);
-    for (const p of [ann, bob]) assert.equal(await p.page.evaluate(() => __focus.S.hist.length), 2, 'both journeys are in the collection');
+    for (const p of [ann, bob]) assert.deepEqual(await shelf(p), ['whole', 'whole'], 'both journeys are in the collection');
   });
 
   test('a reload goes back to the room, and the host stays host', async t => {
     const [ann, bob] = await Promise.all([person(t), person(t)]), code = await open(ann, 'Ann'); await join(bob, 'Bob', code); await bob.page.reload(); await until('Bob back in the lobby', () => bob.page.isVisible('#lobby'));
     await ann.page.click('#start'); await running(ann, bob); await ann.page.waitForTimeout(5600); const before = await look(bob);
     await Promise.all([ann.page.reload(), bob.page.reload()]); await until('both back in step', async () => { const s = await Promise.all([ann, bob].map(look)); return s.every(x => x.view === 'run' && !x.paused && x.sid === before.sid); }); await together(ann, bob);
-    assert.equal(await ann.page.isVisible('#skip'), true); assert.equal(await bob.page.isVisible('#skip'), false); await ann.page.click('#skip'); await until('the break after a reload', async () => (await look(bob)).kind === 'break'); await together(ann, bob);
+    assert.equal(await ann.page.isVisible('#skip'), true); assert.equal(await bob.page.isVisible('#skip'), false); await skip(ann); await until('the break after a reload', async () => (await look(bob)).kind === 'break'); await together(ann, bob);
     const done = (await look(bob)).done; assert.ok(done > 4000 && done < 40000, `focus before the reload is kept (${done})`);
   });
 
@@ -96,7 +98,7 @@ describe('rooms', { concurrency: 3 }, () => {
   test('a dropped connection doesn’t stop the timer, and catches up after', async t => {
     const [ann, bob] = await Promise.all([person(t), person(t)]), code = await open(ann, 'Ann'); await join(bob, 'Bob', code); await ann.page.click('#start'); await running(ann, bob); await settle();
     const cut = on => bob.page.evaluate(async on => { const d = await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js'); on ? d.goOffline(d.getDatabase()) : d.goOnline(d.getDatabase()); }, on);
-    await cut(true); await until('a word about it', async () => /Connection lost/.test(await bob.page.textContent('#note'))); const l = (await look(bob)).left; await ann.page.click('#skip'); await ann.page.click('#skip'); await ann.page.click('#pause'); await settle();
+    await cut(true); await until('a word about it', async () => /Connection lost/.test(await bob.page.textContent('#note'))); const l = (await look(bob)).left; await skip(ann); await skip(ann); await ann.page.click('#pause'); await settle();
     const b = await look(bob); assert.ok(b.left < l - 500 && !b.paused, 'still counting'); await cut(false); await until('Bob to catch up', async () => { const s = await look(bob); return s.paused && s.block === 1; }); await together(ann, bob);
   });
 
@@ -109,16 +111,45 @@ describe('rooms', { concurrency: 3 }, () => {
     const [ann, bob, cat] = await Promise.all([person(t), person(t), person(t)]), code = await open(ann, 'Ann');
     await cat.page.click('#with'); await cat.page.fill('#fName', 'Cat'); await cat.page.fill('#fCode', 'ABC'); await cat.page.click('#fJoin'); assert.match(await cat.page.textContent('#fErr'), /six/); await cat.page.fill('#fCode', 'ZZZZZZ'); await cat.page.click('#fJoin'); await until('an answer', async () => /no open room/.test(await cat.page.textContent('#fErr')));
     await cat.page.fill('#fCode', code); await cat.page.click('#fJoin'); await until('Cat in', () => cat.page.isVisible('#lobby')); await join(bob, '<img src=x onerror=boom()>', code); await until('the odd name as plain text', async () => (await ann.page.textContent('#who')).includes('<img src=x')); assert.equal(await ann.page.locator('#who img').count(), 0);
-    await ann.page.click('#start'); await running(ann, bob, cat); await cat.page.click('#end'); assert.equal(await cat.page.textContent('#endYes'), 'Leave and save'); await cat.page.click('#endYes'); await until('Cat out', async () => (await look(cat)).view === 'done'); assert.equal(await cat.page.isVisible('#again'), true); await until('one fewer', async () => await ann.page.locator('#crew li').count() === 1);
+    await ann.page.click('#start'); await running(ann, bob, cat); await cat.page.click('#end'); assert.equal(await cat.page.textContent('#endYes'), 'Leave now'); await cat.page.click('#endYes'); await until('Cat out', async () => (await look(cat)).view === 'done'); assert.equal(await cat.page.isVisible('#again'), true); await until('one fewer', async () => await ann.page.locator('#crew li').count() === 1);
     await ann.page.click('#end'); await ann.page.click('#endMe'); await until('Bob is host at once', () => bob.page.isVisible('#skip'), 6000); assert.equal((await look(bob)).view, 'run'); assert.equal((await look(ann)).view, 'done'); assert.ok(!ann.page.url().includes('room='));
   });
 
   test('solo is as it was, and never contacts the room service', async t => {
     const p = await person(t), v = p.page; assert.equal(await v.getAttribute('#solo', 'aria-pressed'), 'true'); assert.equal(await v.isVisible('#lobby'), false); await v.fill('#task', 'Essay'); await v.click('#start'); await running(p); assert.equal(await v.isVisible('#crew'), false); assert.equal(await v.isVisible('#hear'), false); assert.match(await v.textContent('#rTask'), /Essay/);
     const l = (await look(p)).left; await v.waitForTimeout(1500); const gone = l - (await look(p)).left; assert.ok(gone > 1200 && gone < 2500); await v.keyboard.press(' '); assert.equal((await look(p)).paused, true); await v.click('#pause'); await until('resumed', async () => !(await look(p)).paused); await v.click('#more'); assert.ok((await look(p)).left > l + 290000);
-    await v.click('#skip'); assert.equal((await look(p)).kind, 'break'); await v.click('#skip'); assert.deepEqual([(await look(p)).kind, (await look(p)).block], ['focus', 1]); await v.reload(); assert.equal((await look(p)).paused, true); assert.match(await v.textContent('#paused'), /Picked up where you left off/); await v.click('#pause'); await until('resumed after a reload', async () => !(await look(p)).paused);
-    await v.click('#end'); assert.equal(await v.textContent('#endYes'), 'End and save'); assert.equal(await v.isVisible('#endMe'), false); await v.click('#endYes'); assert.equal((await look(p)).view, 'done'); assert.equal(await v.evaluate(() => __focus.S.hist.length), 1); await v.click('#again'); await running(p);
+    await skip(p); assert.equal((await look(p)).kind, 'break'); await skip(p); assert.deepEqual([(await look(p)).kind, (await look(p)).block], ['focus', 1]); await v.reload(); assert.equal((await look(p)).paused, true); assert.match(await v.textContent('#paused'), /Picked up where you left off/); await v.click('#pause'); await until('resumed after a reload', async () => !(await look(p)).paused);
+    await v.click('#end'); assert.equal(await v.textContent('#endYes'), 'End now'); assert.equal(await v.isVisible('#endMe'), false); await v.click('#endYes'); assert.equal((await look(p)).view, 'done'); assert.deepEqual(await shelf(p), ['early']); assert.match(await v.textContent('#dSum'), /stopped before the end/); await v.click('#again'); await running(p);
     assert.deepEqual(p.asked.filter(u => /firebase|:9000|:9099/.test(u)), []);
+  });
+
+  test('only a whole journey goes into the collection, and skipping asks first', async t => {
+    const p = await person(t), v = p.page; await set(p, { focus: .08, brk: .05, blocks: 2 }); assert.match(await v.textContent('#openShelf'), /empty/); await v.click('#start'); await running(p); await until('the end', async () => (await look(p)).view === 'done', 25000);
+    assert.deepEqual(await shelf(p), ['whole']); assert.match(await v.textContent('#dSum'), /It’s in your collection/); await set(p, { focus: 50, brk: 10, blocks: 1 }); assert.match(await v.textContent('#openShelf'), /1 finished/); await v.click('#start'); await running(p);
+    await v.click('#skip'); assert.match(await v.textContent('#ask'), /won’t go into your collection/); assert.equal((await look(p)).kind, 'focus', 'not skipped yet'); await v.click('#endNo'); assert.equal(await v.isVisible('#skip'), true); await skip(p); assert.equal((await look(p)).kind, 'break'); assert.deepEqual(await shelf(p), ['whole', 'skipped']);
+    await v.click('#skip'); assert.equal((await look(p)).view, 'done', 'nothing left to lose, so no question'); assert.match(await v.textContent('#dSum'), /skipped/); await v.click('#dShelf'); assert.equal(await v.locator('#cards .card').count(), 1);
+  });
+
+  test('ultra focus: no pause, no skip, and the clock goes on without the page', async t => {
+    const p = await person(t), v = p.page; assert.equal(await v.getAttribute('#ultra', 'aria-checked'), 'false', 'off unless you ask for it'); await v.click('#ultra'); assert.equal(await v.getAttribute('#ultra', 'aria-checked'), 'true'); assert.equal(await v.textContent('#start'), 'Start ultra focus');
+    await v.evaluate(() => { Object.assign(__focus.S.set, { focus: 50, brk: 10, blocks: 2 }); }); await v.click('#start'); await running(p); assert.match(await v.textContent('#phase'), /^Ultra focus 1 of 2/); for (const [k, on] of [['#pause', false], ['#skip', false], ['#more', true], ['#rMute', true], ['#end', true], ['#rInvite', false]]) assert.equal(await v.isVisible(k), on, k);
+    await v.keyboard.press(' '); assert.equal((await look(p)).paused, false, 'nor with the space bar'); await v.waitForTimeout(5400); const before = (await look(p)).left; await v.reload(); await running(p); const after = await look(p); assert.equal(after.paused, false, 'a reload doesn’t pause it'); assert.ok(after.left < before && after.left > before - 8000);
+    await v.evaluate(() => { window.jump = 52 * 60000; }); await until('the break', async () => (await look(p)).kind === 'break'); assert.equal((await look(p)).paused, false, 'nor does a laptop asleep'); assert.equal(await v.isVisible('#more'), false, 'no longer breaks'); await v.evaluate(() => { window.jump = 125 * 60000; }); await until('the end', async () => (await look(p)).view === 'done'); assert.deepEqual(await shelf(p), ['away'], 'but sleeping through it doesn’t earn it');
+    await set(p, { focus: .05, brk: .05, blocks: 1 }); await v.click('#start'); await running(p); await until('a whole one', async () => (await look(p)).view === 'done'); assert.deepEqual(await shelf(p), ['away', 'whole']); await v.click('#dShelf'); assert.match(await v.textContent('#cards'), /ultra focus/);
+  });
+
+  test('friends can be invited while it runs, but that journey isn’t theirs', async t => {
+    const [ann, bob, dan] = await Promise.all([person(t), person(t), person(t)]), code = await open(ann, 'Ann'); await join(bob, 'Bob', code); await set(ann, { focus: .12, brk: .1, blocks: 2, chain: 2 }); await ann.page.click('#start'); await running(ann, bob);
+    assert.equal(await bob.page.isVisible('#rInvite'), true, 'guests can invite too'); await ann.page.click('#rInvite'); assert.equal(await ann.page.evaluate(() => navigator.clipboard.readText()), `${SITE}?room=${code}`); await dan.page.goto(`${SITE}?room=${code}`);
+    await until('the first break', async () => (await look(ann)).kind === 'break'); await join(dan, 'Dan'); await running(dan); assert.match(await dan.page.textContent('#note'), /joined partway/); const [a, d] = await Promise.all([ann, dan].map(look)); assert.deepEqual([d.sid, d.name], [a.sid, a.name], 'in the same journey');
+    await until('all done', async () => (await Promise.all([ann, bob, dan].map(look))).every(s => s.view === 'done'), 60000); assert.deepEqual(await shelf(ann), ['whole', 'whole']); assert.deepEqual(await shelf(bob), ['whole', 'whole']); assert.deepEqual(await shelf(dan), ['late', 'whole'], 'the next one is');
+  });
+
+  test('a skip or ultra focus by the host counts for the whole room', async t => {
+    const [ann, bob] = await Promise.all([person(t), person(t)]), code = await open(ann, 'Ann'); await join(bob, 'Bob', code); assert.equal(await bob.page.isVisible('#ultra'), false); await set(ann, { focus: 50, brk: 10, blocks: 1 }); await ann.page.click('#start'); await running(ann, bob);
+    await ann.page.click('#skip'); assert.match(await ann.page.textContent('#ask'), /nobody in the room/); await ann.page.click('#endYes'); await until('the break', async () => (await look(bob)).kind === 'break'); assert.match(await bob.page.textContent('#note'), /Ann skipped ahead/); await skip(ann); await until('both done', async () => (await Promise.all([ann, bob].map(look))).every(s => s.view === 'done')); assert.deepEqual(await shelf(ann), ['skipped']); assert.deepEqual(await shelf(bob), ['skipped']);
+    await ann.page.click('#toSetup'); await bob.page.click('#toSetup'); await ann.page.click('#ultra'); await until('Bob to see it coming', async () => /no pausing or skipping/.test(await bob.page.textContent('#total'))); await ann.page.click('#start'); await running(ann, bob); assert.match(await bob.page.textContent('#phase'), /^Ultra focus/); assert.equal(await ann.page.isVisible('#pause'), false);
+    await ann.page.click('#end'); await ann.page.click('#endMe'); await until('Bob is host', () => bob.page.isVisible('#more'), 6000); assert.equal(await bob.page.isVisible('#skip'), false, 'a new host can’t skip either'); await bob.page.click('#more'); await settle(); assert.equal((await look(bob)).paused, false);
   });
 
   test('the guide and the credits open from the start screen and close again', async t => {

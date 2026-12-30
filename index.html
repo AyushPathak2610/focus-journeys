@@ -38,6 +38,7 @@ label{display:block;color:var(--soft);font-size:15px}
 #task{width:100%;height:48px;margin-top:4px;padding:0 14px;border:0;border-radius:12px;background:var(--fill)}#task::placeholder{color:rgba(255,255,255,.6)}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 .step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;background:var(--fill);border-radius:12px;margin-top:4px}.step button{padding:0;font-size:22px;background:none}.step input{width:100%;height:46px;text-align:center;background:none;border:0;font-size:20px;font-weight:700;appearance:textfield;-moz-appearance:textfield}.step input::-webkit-inner-spin-button{appearance:none;margin:0}
+#ultra{display:grid;grid-template-columns:1fr 46px;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 14px;text-align:left;line-height:1.25}#ultra b{display:block;font-weight:600}#ultra .soft{font-size:15px}#ultra i{width:46px;height:28px;padding:4px;border-radius:14px;background:rgba(255,255,255,.28)}#ultra i::before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}#ultra[aria-checked=true] i{background:var(--accent)}#ultra[aria-checked=true] i::before{transform:translateX(18px);background:var(--deep)}
 .chips{gap:8px}.chips button{min-height:44px;padding:0 11px;font-size:15px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
 #top{display:grid;grid-template-columns:1fr 48px;gap:8px}#openHelp{padding:0;border-radius:14px;font-size:20px;font-weight:700}
 #mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--fill)}#mode button{min-height:40px;border-radius:10px;background:none}#mode button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
@@ -56,6 +57,7 @@ label{display:block;color:var(--soft);font-size:15px}
   <label for="task">What are you working on?<input id="task" maxlength="80" placeholder="One task, in a few words" autocomplete="off"></label>
   <div class="row chips" id="presets" role="group" aria-label="Session presets"></div>
   <div class="steps" id="steps"></div>
+  <button id="ultra" role="switch" aria-checked="false"><span><b>Ultra focus</b><span class="soft">No pausing, no skipping</span></span><i aria-hidden="true"></i></button>
   <p id="total" class="soft"></p>
   <div class="row foot"><button class="go" id="start">Start focusing</button><p id="wait" class="kind" hidden></p><button id="openSound">Settings</button><button id="mute" aria-pressed="false" aria-label="Mute the background sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button></div>
   <button class="plain" id="openShelf" style="align-self:flex-start"></button>
@@ -69,7 +71,7 @@ label{display:block;color:var(--soft);font-size:15px}
 #news{max-width:340px}#news b{display:block;font-size:18px}#news li{margin-bottom:10px}#news ul{list-style:none;margin:0;padding:0}
 #controls{margin-top:auto;transition:opacity .5s}body.idle #controls:not(:focus-within){opacity:0}body.idle{cursor:none}
 #controls button{background:color-mix(in srgb,var(--deep) 72%,#fff 14%)}#controls button.go{background:var(--accent)}
-#paused{font-weight:700;color:var(--accent)}
+#paused{font-weight:700;color:var(--accent)}#ask{flex:1 0 100%;max-width:380px}#ask:empty{display:none}
 </style>
 <section id="run" class="pane" hidden aria-label="Timer">
   <div><p id="phase" class="kind" aria-live="polite"></p><p id="rName" class="soft"></p></div>
@@ -81,8 +83,8 @@ label{display:block;color:var(--soft);font-size:15px}
   <ul class="crew" id="crew" aria-label="Focusing with you" hidden></ul>
   <div id="news"></div>
   <div id="controls" class="row">
-    <button id="hear" hidden>Turn on sound</button><button id="pause">Pause</button><button id="skip">Skip</button><button id="more">+5 min</button><button id="rSound">Settings</button><button id="rMute">Mute</button><button id="full">Full screen</button><button id="end">End</button>
-    <span id="sure" class="row" hidden><button id="endYes" class="go" style="min-height:44px;font-size:16px;padding:0 18px">End and save</button><button id="endMe" hidden>Leave, they carry on</button><button id="endNo">Keep going</button></span>
+    <button id="hear" hidden>Turn on sound</button><button id="pause">Pause</button><button id="skip">Skip</button><button id="more">+5 min</button><button id="rSound">Settings</button><button id="rMute">Mute</button><button id="rInvite" hidden>Invite</button><button id="full">Full screen</button><button id="end">End</button>
+    <span id="sure" class="row" hidden><span id="ask"></span><button id="endYes" class="go" style="min-height:44px;font-size:16px;padding:0 18px">End now</button><button id="endMe" hidden>Leave, they carry on</button><button id="endNo">Keep going</button></span>
   </div>
 </section>
 
@@ -116,7 +118,8 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--deep);border-radius:
   #run{padding:16px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--deep) 86%,transparent) 0 26vh,color-mix(in srgb,var(--deep) 55%,transparent) 40vh,transparent 58vh);gap:8px}
   #clock{font-size:clamp(64px,19vw,104px)}#rTask{display:none}#news{max-width:none}#news p{font-size:15px}
 }
-@media(max-height:820px) and (min-width:821px){#setup{gap:10px;padding-top:16px}h1{font-size:32px}#sBlurb{font-size:15px;line-height:1.4}button.go{min-height:50px}#clock{font-size:min(9.4vw,17vh)}#openShelf{min-height:36px}}
+@media(max-height:820px) and (min-width:821px){#setup{gap:10px;padding-top:16px}h1{font-size:32px}#sBlurb{font-size:15px;line-height:1.4}button.go{min-height:50px}#clock{font-size:min(9.4vw,17vh)}#openShelf{min-height:36px}#lobby{padding:10px 14px;gap:6px}#lobby:not([hidden])~#sBlurb{display:none}#setup .foot{margin-bottom:-10px;padding-top:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--deep) 96%,transparent) 0 62%,transparent)}}
+@media(max-height:710px) and (min-width:821px){#setup{gap:8px}#setup #sBlurb{display:none}#ultra{min-height:44px;padding:4px 14px}#ultra b{display:inline;margin-right:10px}}
 </style>
 <dialog id="shelf" aria-labelledby="shelfT"><div class="dlg"><div class="top"><div><h2 id="shelfT"></h2><p class="soft" id="shelfS"></p></div><button data-close>Close</button></div><div class="cards" id="cards"></div></div></dialog>
 <dialog id="sound" aria-labelledby="soundT"><div class="dlg"><div class="top"><h2 id="soundT">Sound and picture</h2><button data-close>Close</button></div>
@@ -132,15 +135,16 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--deep);border-radius:
     <li>Take the journey you’re dealt, or choose another.</li>
     <li>Set how long you want to focus and rest, and how many blocks to do.</li>
     <li>Press <b>Start focusing</b>. The scene moves forward while you work, and a short sound tells you when a break starts or ends.</li>
-    <li>At the end, the journey is saved to your collection in this browser.</li></ol></section>
+    <li>Finish the whole journey without skipping and it goes into your collection, kept in this browser.</li></ol></section>
+  <section><h3>Ultra focus</h3><p>Switch it on before you start and there’s no pausing or skipping until the journey is over. The clock keeps going even if you close the page. You can always end the session.</p></section>
   <section><h3>Focus with friends</h3><ol>
     <li>Press <b>With friends</b>, add your name and open a room.</li>
     <li>Send the invite link or the six-character code.</li>
     <li>Press <b>Start focusing</b>. Everyone gets the same journey, clock and breaks.</li></ol>
-    <p class="soft" style="margin-top:8px">Only the host can pause, skip or add time. Anyone else can leave without stopping the others.</p></section>
+    <p class="soft" style="margin-top:8px">Only the host can pause, skip or add time. Anyone else can leave without stopping the others. You can still invite people once it has started, but whoever joins partway doesn’t get that journey in their collection.</p></section>
   <section><h3>Good to know</h3><ul>
-    <li>If you close the page during a solo session, it waits for you, paused.</li>
-    <li>Ending early still saves what you’ve done.</li>
+    <li>If you close the page during a normal solo session, it waits for you, paused.</li>
+    <li>If you skip or end early, the time you focused still counts in your total.</li>
     <li>Prefer quiet? The speaker button mutes the background and keeps a bell for when a break starts and ends.</li>
     <li>You can adjust each sound in <b>Settings</b>.</li>
     <li>If your computer gets warm or slow, choose the <b>Light</b> picture there.</li></ul></section>
@@ -534,7 +538,7 @@ const Snd = (() => {
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
   // ---------- saved things
-  const KEY = 'focus-journeys-v1', DEF = { focus: 50, brk: 10, blocks: 3, chain: 1, task: '', vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 15, cue: 'beep', motion: 'full', mute: false };
+  const KEY = 'focus-journeys-v1', DEF = { focus: 50, brk: 10, blocks: 3, chain: 1, task: '', vol: 50, drone: 100, ears: 100, fnoise: 100, bnoise: 100, chime: 100, bright: 0, beat: 15, cue: 'beep', motion: 'full', mute: false, ultra: false };
   let S = { set: { ...DEF }, deck: [], last: '', next: null, hist: [], run: null };
   try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { S = { ...S, ...o, set: { ...DEF, ...o.set } }; if (!o.beat15 && S.set.beat === 14) S.set.beat = 15; } } catch { }
   S.beat15 = true;   // the ear beat used to start at 14 Hz: move those over once, and leave a 14 picked later alone
@@ -566,22 +570,27 @@ const Snd = (() => {
   const face = o => { const t = T[o.type], L = plan(o.type, o.seed, o.B || 3).lit; return SRC(`t_${t.pic}_${t.fill ? (o.p < .5 ? 'a' : 'b') : L[Math.round(clamp(o.p ?? 1) * (L.length - 1))]}.webp`); };
 
   // ---------- running a session. R is saved, so a reload or a closed lid picks up where you were.
-  let R = S.run, lastTick = Date.now(), lapse = 0, loops = 0;
+  let R = S.run, lastTick = Date.now(), lapse = 0, loops = 0, asking = '';
   const left = () => R.paused ? R.left : Math.max(0, R.endAt - Date.now());
   const progress = () => { const end = (R.block + 1) / R.B; return R.kind === 'break' ? end : clamp(end - (end - R.from) * (left() / R.span), 0, 1); };
   function setPhase(kind, at) { R.kind = kind; R.span = (kind === 'focus' ? R.focus : R.brk) * MIN; R.endAt = at + R.span; R.from = R.block / R.B; R.began = at; }
   const spent = at => Math.max(0, at - Math.max(R.began, R.awake || 0) - (R.held || 0));   // focus since this block began, or since you came in
-  function begin(type, sd, chain, at = Date.now(), s = S.set) { R = S.run = { id: Date.now().toString(36) + (sd % 1296).toString(36), type, seed: sd, B: s.blocks, focus: s.focus, brk: s.brk, chain, block: 0, done: 0, paused: false, saved: false }; setPhase('focus', at); used(type); }
-  function keep(p) { if (R.saved) return; R.saved = true; const h = { id: R.id, type: R.type, seed: R.seed, B: R.B, name: plan(R.type, R.seed, R.B).name, min: Math.round(R.done / MIN), p: Math.round(p * 1000) / 1000, at: Date.now() }; S.hist.push(h); store(h); }
+  function begin(type, sd, chain, at = Date.now(), s = S.set) { R = S.run = { id: Date.now().toString(36) + (sd % 1296).toString(36), type, seed: sd, B: s.blocks, focus: s.focus, brk: s.brk, ultra: !!s.ultra, chain, block: 0, done: 0, paused: false, saved: false }; setPhase('focus', at); used(type); }
+  // Only a whole journey goes into the collection: there from the start, to the end, nothing skipped. Anything else is kept as focus time, with the reason in `part`.
+  const missing = p => { const all = R.B * R.focus * MIN; return p < 1 ? 'early' : R.skipped ? 'skipped' : R.late ? 'late' : all - R.done > all / 10 + MIN ? 'away' : ''; };
+  const WHY = { '': 'It’s in your collection.', early: 'It stopped before the end, so it isn’t in your collection.', skipped: 'Part of it was skipped, so it isn’t in your collection.', late: 'You joined partway, so it isn’t in your collection.', away: 'You were away for part of it, so it isn’t in your collection.' };
+  function keep(p) { if (R.saved) return; R.saved = true; const part = R.part = missing(p), h = { id: R.id, type: R.type, seed: R.seed, B: R.B, name: plan(R.type, R.seed, R.B).name, min: Math.round(R.done / MIN), p: Math.round(p * 1000) / 1000, at: Date.now(), ...(part && { part }), ...(R.ultra && { ultra: true }) }; S.hist.push(h); store(h); if (!part) note(`${h.name} is in your collection`); }
+  const kept = () => S.hist.filter(h => !h.part);
   function advance(at) {
+    if (asking === 'skip') sure('');                  // the question was about the block that just ended
     if (R.kind === 'focus') { R.done += spent(at); R.held = 0; if (R.block + 1 === R.B) keep(1); setPhase('break', at); }
     else if (R.block + 1 < R.B) { R.block++; setPhase('focus', at); }
-    else if (R.room && R.j + 1 < R.journeys.length) { const { room, sid, journeys, awake } = R, j = R.j + 1, q = journeys[j]; begin(q.type, q.seed, journeys.length - j, at, { blocks: R.B, focus: R.focus, brk: R.brk }); Object.assign(R, { room, sid, journeys, j, awake }); show(R.type, R.seed, R.B); drawRun(); }
+    else if (R.room && R.j + 1 < R.journeys.length) { const { room, sid, journeys, awake } = R, j = R.j + 1, q = journeys[j]; begin(q.type, q.seed, journeys.length - j, at, { blocks: R.B, focus: R.focus, brk: R.brk, ultra: R.ultra }); Object.assign(R, { room, sid, journeys, j, awake }); show(R.type, R.seed, R.B); drawRun(); }
     else if (!R.room && R.chain > 1) { begin(S.next.type, S.next.seed, R.chain - 1); show(R.type, R.seed, R.B); drawRun(); }
     else { Snd.cue(); return finish(); }
     R.held = 0; Snd.phase(R.kind, left() / 1000); hud(true); save();
   }
-  function finish() { const r = R; R = S.run = null; Snd.rest(); save(); $('dKind').textContent = r.p === undefined ? 'Journey complete' : 'Saved to your collection'; $('dName').textContent = c.j.name; $('dSum').textContent = `${time(Math.round(r.done / MIN))} of focus over ${r.block + 1} ${r.block ? 'blocks' : 'block'}.`; upNext(); view('done'); show(r.type, r.seed, r.B); c.p = r.p ?? 1; c.rest = true; c.treat = treat(c, r.block); }
+  function finish() { const r = R; R = S.run = null; Snd.rest(); save(); const part = r.part ?? (r.saved ? '' : 'early'); $('dKind').textContent = part === 'early' ? 'Ended early' : 'Journey complete'; $('dName').textContent = c.j.name; $('dSum').textContent = `${time(Math.round(r.done / MIN))} of focus over ${r.block + 1} ${r.block ? 'blocks' : 'block'}. ${WHY[part]}`; upNext(); view('done'); show(r.type, r.seed, r.B); c.p = r.p ?? 1; c.rest = true; c.treat = treat(c, r.block); }
   const upNext = () => { const q = picked(); offer(q); $('dNext').textContent = `Up next, something different: ${T[q.type].kind.toLowerCase()}. ${plan(q.type, q.seed, q.blocks).name}.`; };
   async function start() { if (Room.guest) return; const b = $('start'); b.disabled = $('again').disabled = true; const w = b.textContent; b.textContent = S.set.mute ? 'Starting…' : 'Tuning the sound…'; S.set.task = $('task').value.trim(); try { await Snd.start(); await Snd.resume(); } catch (e) { console.warn('No sound here:', e); } b.textContent = w; b.disabled = $('again').disabled = false; if (R || Room.guest) return; const line = Room.code && lineup(S.set.chain); begin(S.next.type, S.next.seed, S.set.chain); if (line) { Object.assign(R, { room: Room.code, sid: R.id, journeys: line, j: 0 }); Room.tell(S.set.task); share(); } Snd.phase('focus', left() / 1000, { sound: !S.set.mute }); view('run'); show(R.type, R.seed, R.B); drawRun(); save(); try { navigator.wakeLock?.request('screen').catch(() => { }); } catch { } }
   async function toggle(force) { if (!R) return; const pause = force ?? !R.paused; if (pause === R.paused) return; if (pause) { R.left = left(); R.paused = true; R.stop = Date.now(); Snd.pause(); } else { try { await Snd.start(); } catch { } R.held = (R.held || 0) + (Date.now() - (R.stop || Date.now())); R.endAt = Date.now() + R.left; R.paused = false; lastTick = Date.now(); Snd.resume(); Snd.phase(R.kind, R.left / 1000, { quick: true }); } hud(true); save(); share(); }
@@ -590,21 +599,25 @@ const Snd = (() => {
 
   // ---------- focusing with friends. The host's timer goes out with share(); on every other device follow() brings R to the same place.
   let latest = null, theirs = null, noted = 0; const gone = new Map();
-  const offer = q => Room.offer({ type: q.type, seed: q.seed, blocks: q.blocks, focus: q.focus, brk: q.brk, chain: q.chain });   // guests see what the host has picked
-  const picked = () => Room.guest && theirs ? theirs : { ...S.next, blocks: S.set.blocks, focus: S.set.focus, brk: S.set.brk, chain: S.set.chain };
+  const offer = q => Room.offer({ type: q.type, seed: q.seed, blocks: q.blocks, focus: q.focus, brk: q.brk, chain: q.chain, ultra: !!q.ultra });   // guests see what the host has picked
+  const picked = () => Room.guest && theirs ? theirs : { ...S.next, blocks: S.set.blocks, focus: S.set.focus, brk: S.set.brk, chain: S.set.chain, ultra: S.set.ultra };
   function lineup(n) { const out = [{ ...S.next }], d = S.deck.filter(t => t !== S.next.type); while (out.length < n) { if (!d.length) d.push(...shuffle(Math.random, TYPES).filter(t => t !== out[out.length - 1].type)); out.push({ type: d.shift(), seed: seed() }); } return out; }
-  function share(ended = false) { if (!R || !R.room || !Room.host) return; const o = Room.offset; Room.say({ id: R.sid, journeys: R.journeys, j: R.j, B: R.B, focus: R.focus, brk: R.brk, block: R.block, kind: R.kind, span: R.span, from: R.from, began: R.began + o, endAt: R.endAt + o, paused: R.paused, left: R.paused ? R.left : 0, ended }); }
+  function share(ended = false) { if (!R || !R.room || !Room.host) return; const o = Room.offset; Room.say({ id: R.sid, journeys: R.journeys, j: R.j, B: R.B, focus: R.focus, brk: R.brk, block: R.block, kind: R.kind, span: R.span, from: R.from, began: R.began + o, endAt: R.endAt + o, paused: R.paused, left: R.paused ? R.left : 0, ended, ultra: !!R.ultra, skipped: !!R.skipped }); }
   const unpause = () => { if (R.paused) { R.held = (R.held || 0) + Date.now() - (R.stop || Date.now()); R.paused = false; R.why = ''; } };
   // from `since` until now nobody was here (asleep, reloading): that time is not focus
   function away(since) { if (R.kind === 'focus') R.done += spent(since); R.held = 0; R.awake = Date.now(); }
   function take(f) { const o = Room.offset; for (const k of ['block', 'kind', 'span', 'from']) R[k] = f[k]; R.began = f.began - o; R.endAt = f.endAt - o; if (f.paused) R.left = f.left; }
+  // how much of this journey's focus was already over; a minute late still counts as being there from the start
+  const into = f => f.block || f.kind === 'break' ? Infinity : f.from * f.B * f.focus * MIN + f.span - (f.paused ? f.left : f.endAt - Room.now());
   function follow(r) {
-    latest = r; if (!r.journeys?.every(q => T[q.type])) return; const f = Room.forward(r, Room.now()), at = f.began - Room.offset, mine = R && R.sid === f.id;
+    latest = r; if (!r.journeys?.every(q => T[q.type])) return; const f = Room.forward(r, Room.now()), at = f.began - Room.offset, mine = R && R.sid === f.id, cut = !!r.skipped && r.j === f.j;
+    if (mine && r.skipped && r.j === R.j && !R.skipped) { R.skipped = true; if (!R.saved && !R.late && Room.guest) note(`${Room.leader || 'The host'} skipped ahead, so this journey won’t go into your collection`); }
     if (f.ended || f.over) { if (mine) { if (f.over) { unpause(); R.awake = Date.now(); while (R && R.sid === f.id) advance(Date.now()); } else stop(); } return; }
     if (!mine) {
       if (R) { if (R.kind === 'focus') R.done += spent(R.paused ? R.stop : Date.now()); if (!R.saved && R.done >= MIN) keep(progress()); }
-      const q = f.journeys[f.j]; begin(q.type, q.seed, f.journeys.length - f.j, at, { blocks: f.B, focus: f.focus, brk: f.brk }); Object.assign(R, { room: Room.code, sid: f.id, journeys: f.journeys, j: f.j, awake: Date.now(), paused: f.paused, stop: Date.now(), why: f.paused ? pausedBy() : '' }); take(f);
-      if (R.kind === 'break' && R.block + 1 === R.B) R.saved = true;   // came in after the last block: nothing of this one is yours to keep
+      const q = f.journeys[f.j]; begin(q.type, q.seed, f.journeys.length - f.j, at, { blocks: f.B, focus: f.focus, brk: f.brk, ultra: f.ultra }); Object.assign(R, { late: into(f) > MIN, skipped: cut, room: Room.code, sid: f.id, journeys: f.journeys, j: f.j, awake: Date.now(), paused: f.paused, stop: Date.now(), why: f.paused ? pausedBy() : '' }); take(f);
+      if (R.kind === 'break' && R.block + 1 === R.B) Object.assign(R, { saved: true, part: 'late' });   // came in after the last block: nothing of this one is yours to keep
+      if (R.late) note('You joined partway, so this journey won’t go into your collection');
       document.querySelectorAll('dialog[open]').forEach(d => d.close()); view('run'); show(R.type, R.seed, R.B); c.p = c.q = progress(); drawRun(); hear(); save(); try { navigator.wakeLock?.request('screen').catch(() => { }); } catch { } return;
     }
     const to = Room.place(f), from = Room.place(R), was = R.paused, end = R.endAt;
@@ -625,8 +638,8 @@ const Snd = (() => {
   // what a guest can't do is hidden, not just refused
   function roles() {
     const room = Room.code, g = Room.guest, wait = `Waiting for ${Room.leader || 'the host'} to start`; $('solo').setAttribute('aria-pressed', !room); $('with').setAttribute('aria-pressed', !!room); $('lobby').hidden = !room; $('code').textContent = room; if (!room) $('crew').hidden = true;
-    for (const k of ['deal', 'presets', 'steps', 'start', 'again']) $(k).hidden = g; $('wait').hidden = $('dWait').hidden = !g; $('wait').textContent = wait; $('dWait').textContent = wait + ' the next one';
-    $('end').textContent = g ? 'Leave' : 'End'; $('endYes').textContent = g ? 'Leave and save' : room ? 'End for everyone' : 'End and save'; $('endMe').hidden = !(Room.host && Object.keys(Room.people).length > 1); $('toSetup').textContent = room ? 'Back to the room' : 'Change settings'; sure(!$('sure').hidden);
+    for (const k of ['deal', 'presets', 'steps', 'ultra', 'start', 'again']) $(k).hidden = g; $('wait').hidden = $('dWait').hidden = !g; $('wait').textContent = wait; $('dWait').textContent = wait + ' the next one';
+    $('end').textContent = g ? 'Leave' : 'End'; $('toSetup').textContent = room ? 'Back to the room' : 'Change settings'; sure(asking);
   }
   const mark = room => { try { room ? sessionStorage.setItem('focus-room', room) : sessionStorage.removeItem('focus-room'); const u = new URL(location.href); room ? u.searchParams.set('room', room) : u.searchParams.delete('room'); history.replaceState(null, '', u); } catch { } };
   const EARS = {
@@ -643,9 +656,9 @@ const Snd = (() => {
   // back to solo: a session that is still running simply becomes your own
   function out() { mark(''); latest = theirs = null; gone.forEach(clearTimeout); gone.clear(); if (R && R.room) { R.chain = R.journeys.length - R.j; delete R.room; } roles(); save(); if (document.body.dataset.view === 'setup') setup(); if (document.body.dataset.view === 'done') upNext(); }
   async function leaveRoom() { const w = Room.leave(); out(); await w; }
-  async function enter(code) { const q = picked(); const at = await Room.enter({ code, name: S.set.nick, task: S.set.task, lobby: { type: q.type, seed: q.seed, blocks: q.blocks, focus: q.focus, brk: q.brk, chain: q.chain } }, EARS); mark(at); roles(); crew(); if (!R) view('setup'); return at; }
+  async function enter(code) { const q = picked(); const at = await Room.enter({ code, name: S.set.nick, task: S.set.task, lobby: { type: q.type, seed: q.seed, blocks: q.blocks, focus: q.focus, brk: q.brk, chain: q.chain, ultra: !!q.ultra } }, EARS); mark(at); roles(); crew(); if (!R) view('setup'); return at; }
   const oops = text => { $('fErr').textContent = text; $('fErr').hidden = !text; };
-  function friends(code) { $('fName').value = S.set.nick || ''; $('fCode').value = code || ''; $('fNew').hidden = !!code; $('fJoin').classList.toggle('go', !!code); $('fSub').textContent = code ? 'You’ve been invited. Add your name and join in.' : 'Everyone sees the same journey, and the same clock and breaks. The host starts and pauses.'; oops(R ? 'Your current session will be ended and saved first.' : ''); if (!$('friends').open) $('friends').showModal(); $(S.set.nick && !code ? 'fNew' : S.set.nick ? 'fJoin' : 'fName').focus(); }
+  function friends(code) { $('fName').value = S.set.nick || ''; $('fCode').value = code || ''; $('fNew').hidden = !!code; $('fJoin').classList.toggle('go', !!code); $('fSub').textContent = code ? 'You’ve been invited. Add your name and join in.' : 'Everyone sees the same journey, and the same clock and breaks. The host starts and pauses.'; oops(R ? 'Your current session will end first, and a journey you haven’t finished won’t go into your collection.' : ''); if (!$('friends').open) $('friends').showModal(); $(S.set.nick && !code ? 'fNew' : S.set.nick ? 'fJoin' : 'fName').focus(); }
   async function go(code) {
     const name = $('fName').value.trim(); if (!name) { oops('Add your name first, so friends know it’s you.'); return $('fName').focus(); } if (code !== undefined && !Room.valid(code)) { oops('A code has six letters and numbers.'); return $('fCode').focus(); }
     S.set.nick = name; S.set.task = $('task').value.trim() || S.set.task; save(); Snd.start().catch(() => { }); const b = $(code ? 'fJoin' : 'fNew'), w = b.textContent; $('fJoin').disabled = $('fNew').disabled = true; b.textContent = code ? 'Joining…' : 'Opening…'; oops('');
@@ -654,16 +667,17 @@ const Snd = (() => {
 
   // ---------- screens
   const time = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`, clock = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  function view(v) { document.body.dataset.view = v; for (const k of ['setup', 'run', 'done']) $(k).hidden = k !== v; document.title = 'Focus journeys'; sure(false); if (c) boxed(c); if (v === 'setup') { lapse = loops = 0; setup(); } }
+  function view(v) { document.body.dataset.view = v; for (const k of ['setup', 'run', 'done']) $(k).hidden = k !== v; document.title = 'Focus journeys'; sure(''); if (c) boxed(c); if (v === 'setup') { lapse = loops = 0; setup(); } }
   const FIELD = [['focus', 'Focus, minutes', 5, 120, 5], ['brk', 'Break, minutes', 1, 45, 1], ['blocks', 'Focus blocks', 1, 12, 1], ['chain', 'Journeys in a row', 1, 6, 1]], PRE = [['50 / 10', 50, 10, 3], ['25 / 5', 25, 5, 4], ['90 / 15', 90, 15, 2], ['15 / 3', 15, 3, 3]];
   $('presets').append(...PRE.map(([n, f, b, k]) => el('button', { textContent: `${n} × ${k}`, onclick: () => { Object.assign(S.set, { focus: f, brk: b, blocks: k }); setup(); } })));
   $('steps').append(...FIELD.map(([k, n, lo, hi, by]) => { const i = el('input', { id: 'f-' + k, type: 'number', min: lo, max: hi, inputMode: 'numeric' }), put = v => { S.set[k] = Math.round(clamp(+v || lo, lo, hi)); setup(); }; i.onchange = () => put(i.value); const b = (t, d, a) => el('button', { textContent: t, ariaLabel: `${a} ${n.toLowerCase()}`, onclick: () => put(d > 0 ? (Math.floor(S.set[k] / by) + 1) * by : (Math.ceil(S.set[k] / by) - 1) * by) }); return el('div', {}, el('label', { htmlFor: i.id, textContent: n }), el('div', { className: 'step' }, b('−', -1, 'Less'), i, b('+', 1, 'More'))); }));
-  function shelfText() { const m = S.hist.reduce((a, h) => a + h.min, 0); $('openShelf').textContent = S.hist.length ? `My collection: ${S.hist.length} finished, ${time(m)} focused` : 'My collection is empty so far'; }
+  function shelfText() { const m = S.hist.reduce((a, h) => a + h.min, 0), n = kept().length; $('openShelf').textContent = n ? `My collection: ${n} finished, ${time(m)} focused` : `My collection is empty so far${m ? `, ${time(m)} focused` : ''}`; }
   function setup() {
     if (!S.next) deal(); const s = S.set, q = picked(), ty = T[q.type]; if (!c || c.type !== q.type || c.seed !== q.seed || c.B !== q.blocks) show(q.type, q.seed, q.blocks);
     $('sKind').textContent = ty.kind; $('sName').textContent = c.j.name; $('sBlurb').textContent = c.j.blurb; if (document.activeElement !== $('task')) $('task').value = s.task;
     FIELD.forEach(([k]) => $('f-' + k).value = s[k]); [...$('presets').children].forEach((b, i) => b.setAttribute('aria-pressed', PRE[i][1] === s.focus && PRE[i][2] === s.brk && PRE[i][3] === s.blocks));
-    const one = (q.focus + q.brk) * q.blocks, all = one * q.chain; $('total').textContent = `${Room.guest ? `${q.blocks} × ${q.focus} min focus, ${q.brk} min break. ` : ''}${time(all)} in total${q.chain > 1 ? `, ${q.chain} different journeys` : ''}. Done by ${clock(new Date(Date.now() + all * MIN))}.`; shelfText(); save(); offer(q);
+    $('ultra').setAttribute('aria-checked', !!s.ultra); if (!$('start').disabled) $('start').textContent = s.ultra ? 'Start ultra focus' : 'Start focusing';
+    const one = (q.focus + q.brk) * q.blocks, all = one * q.chain; $('total').textContent = `${Room.guest ? `${q.blocks} × ${q.focus} min focus, ${q.brk} min break${q.ultra ? ', ultra focus: no pausing or skipping' : ''}. ` : ''}${time(all)} in total${q.chain > 1 ? `, ${q.chain} different journeys` : ''}. Done by ${clock(new Date(Date.now() + all * MIN))}.`; shelfText(); save(); offer(q);
   }
   function drawRun() { c.p = progress(); if (!c.q) c.q = c.p; $('rName').textContent = c.j.name; $('rTask').textContent = S.set.task ? 'Working on: ' + S.set.task : ''; $('bar').replaceChildren(...Array.from({ length: R.B * 2 }, (_, i) => { const e = el('span', { className: i % 2 ? 'r' : '' }, el('b')); e.style.flex = `${i % 2 ? R.brk : R.focus} 1 0`; return e; })); seen = -1; hud(true); }
   const TIP = ['Look at something far away for twenty seconds.', 'Drink some water.', 'Stand up and roll your shoulders.', 'Walk to another room and back.', 'Open a window, or step outside.', 'Unclench your jaw. Loosen your hands.', 'Leave the phone where it is. This break is yours.'];
@@ -674,13 +688,13 @@ const Snd = (() => {
     [...$('bar').children].forEach((e, i) => { const b = Math.floor(i / 2), isB = i % 2, cur = b === R.block && !!isB === !foc; e.firstChild.style.width = (b < R.block || (b === R.block && !foc && !isB) ? 100 : cur ? (foc ? clamp((p - b / R.B) * R.B) : clamp(1 - l / R.span)) * 100 : 0) + '%'; });
     if (c.j.stat) $('stat').textContent = `${c.j.unit}: ${c.j.stat(p)}`;
     const hits = c.j.finds.filter(f => f.p <= p + 1e-6), sig = hits.length + R.kind + R.block;
-    if (all || sig !== seen) { seen = sig; $('phase').textContent = foc ? `Focus ${R.block + 1} of ${R.B}` : `Break ${R.block + 1} of ${R.B}`; $('next').textContent = foc ? `Next stop: ${c.j.stops[R.block]}` : `You reached ${c.j.stops[R.block]}`; $('skip').textContent = foc ? 'Skip to break' : 'Skip break'; $('pause').textContent = R.paused ? 'Resume' : 'Pause'; $('paused').hidden = !R.paused; $('paused').textContent = R.why || 'Paused';
+    if (all || sig !== seen) { seen = sig; $('phase').textContent = foc ? `${R.ultra ? 'Ultra focus' : 'Focus'} ${R.block + 1} of ${R.B}` : `Break ${R.block + 1} of ${R.B}`; $('next').textContent = foc ? `Next stop: ${c.j.stops[R.block]}` : `You reached ${c.j.stops[R.block]}`; $('skip').textContent = foc ? 'Skip to break' : 'Skip break'; $('pause').textContent = R.paused ? 'Resume' : 'Pause'; $('paused').hidden = !R.paused; $('paused').textContent = R.why || 'Paused'; sure(asking);
       const item = f => [el('b', { textContent: f.name }), el('span', { className: 'soft', textContent: f.text || '' })];
       if (foc) { const f = hits[hits.length - 1]; $('news').replaceChildren(...(f ? [el('p', {}, ...item(f))] : [])); } else { const got = hits.filter(f => f.p > R.block / R.B + 1e-6).slice(innerWidth <= 820 ? -2 : innerHeight < 760 ? -3 : -5); $('news').replaceChildren(el('p', { textContent: TIP[(R.seed + R.block) % TIP.length], style: 'margin-bottom:14px' }), el('ul', {}, ...got.map(f => el('li', {}, ...item(f))))); } }
   }
   function cards(title, sub, list) { $('shelfT').textContent = title; $('shelfS').textContent = sub; $('cards').replaceChildren(...list.map(o => { const k = el('img', { src: face(o), alt: '', loading: 'lazy', width: 480, height: 270 }), e = el(o.go ? 'button' : 'div', { className: 'card' }, k, el('b', { textContent: o.name }), el('span', { textContent: o.sub })); if (o.go) e.onclick = o.go; return e; })); $('shelf').showModal(); $('shelf').scrollTop = 0; }
-  const collection = () => { const n = new Set(S.hist.map(h => h.type)).size; cards('My collection', S.hist.length ? `${S.hist.length} ${S.hist.length === 1 ? 'journey' : 'journeys'}, ${time(S.hist.reduce((a, h) => a + h.min, 0))} of focus, ${n} of ${TYPES.length} kinds seen.` : 'Finish a journey and its picture is kept here.', [...S.hist].reverse().slice(0, 60).map(h => ({ ...h, sub: `${new Date(h.at).toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time(h.min)}${h.p < 1 ? `, ${Math.round(h.p * 100)}% done` : ''}` }))); };
-  const picker = () => cards('Pick a journey', `${TYPES.length} so far. Names, light, goals and order change every time, so a second visit isn’t the same.`, TYPES.map((t, i) => { const last = S.hist.filter(h => h.type === t).length; return { type: t, seed: 4242 + i * 97, B: 3, p: 1, name: T[t].kind, sub: last ? `Finished ${last === 1 ? 'once' : last + ' times'}` : 'Not tried yet', go: () => { S.deck = [t, ...S.deck.filter(x => x !== t)]; S.next = { type: t, seed: seed() }; $('shelf').close(); lapse = loops = 0; setup(); } }; }));
+  const collection = () => { const got = kept(), n = new Set(got.map(h => h.type)).size; cards('My collection', got.length ? `${got.length} ${got.length === 1 ? 'journey' : 'journeys'}, ${time(S.hist.reduce((a, h) => a + h.min, 0))} of focus, ${n} of ${TYPES.length} kinds seen.` : 'Finish a whole journey without skipping and its picture is kept here.', got.reverse().slice(0, 60).map(h => ({ ...h, sub: `${new Date(h.at).toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time(h.min)}${h.p < 1 ? `, ${Math.round(h.p * 100)}% done` : ''}${h.ultra ? ', ultra focus' : ''}` }))); };
+  const picker = () => cards('Pick a journey', `${TYPES.length} so far. Names, light, goals and order change every time, so a second visit isn’t the same.`, TYPES.map((t, i) => { const last = kept().filter(h => h.type === t).length; return { type: t, seed: 4242 + i * 97, B: 3, p: 1, name: T[t].kind, sub: last ? `Finished ${last === 1 ? 'once' : last + ' times'}` : 'Not tried yet', go: () => { S.deck = [t, ...S.deck.filter(x => x !== t)]; S.next = { type: t, seed: seed() }; $('shelf').close(); lapse = loops = 0; setup(); } }; }));
 
   // ---------- sound panel
   const SL = [['vol', 'Volume', 0, 100, '%'], ['drone', 'Drone', 0, 200, '%'], ['bright', 'Warm to bright', -8, 10, ''], ['ears', 'Ear beat', 0, 300, '%'], ['fnoise', 'Brown noise while focusing', 0, 400, '%'], ['bnoise', 'Brown noise in breaks', 0, 150, '%'], ['chime', 'Change signal', 0, 300, '%']];
@@ -696,29 +710,38 @@ const Snd = (() => {
   const openSound = () => { $('tryIt').hidden = !!R; $('sound').showModal(); }; $('sound').onclose = tryOff;
 
   // ---------- buttons and keys
-  const sure = on => { $('sure').hidden = !on; for (const k of ['pause', 'skip', 'more', 'rSound', 'rMute', 'full', 'end']) $(k).hidden = on || (k === 'full' && !document.fullscreenEnabled) || (Room.guest && ['pause', 'skip', 'more'].includes(k)); };
+  // Which buttons there are right now. `what` is the question being asked instead of them: 'end', 'skip' or nothing.
+  function sure(what) {
+    asking = what; const g = Room.guest, ultra = R?.ultra, crowd = Room.host && Object.keys(Room.people).length > 1, open = R && !R.saved && !R.skipped && !R.late, no = { pause: g || (ultra && !R.paused), skip: g || ultra, more: g || (ultra && R.kind === 'break'), rInvite: !Room.code, full: !document.fullscreenEnabled };
+    for (const k of ['pause', 'skip', 'more', 'rSound', 'rMute', 'rInvite', 'full', 'end']) $(k).hidden = !!(what || no[k]);
+    $('sure').hidden = !what; $('endMe').hidden = what === 'skip' || !crowd; $('endYes').textContent = what === 'skip' ? 'Skip anyway' : g ? 'Leave now' : Room.code ? 'End for everyone' : 'End now';
+    $('ask').textContent = what === 'skip' ? (crowd ? 'If you skip, nobody in the room gets this journey in their collection.' : 'If you skip, this journey won’t go into your collection.') : what && open ? 'This journey isn’t finished, so it won’t go into your collection. Your focus time still counts.' : '';
+  }
+  async function skip() { sure(''); if (!R) return; if (R.paused) await toggle(false); if (R.room && R.kind === 'break' && R.block + 1 === R.B && R.j + 1 >= R.journeys.length) share(true); if (R && !R.saved) R.skipped = true; if (R) advance(Date.now()); share(); if (R) c.p = progress(); hud(true); }
+  const invite = async () => { const u = `${location.origin}${location.pathname}?room=${Room.code}`; try { await navigator.clipboard.writeText(u); note(R ? 'Invite link copied. Whoever joins now won’t get this journey in their collection.' : 'Invite link copied'); } catch { prompt('Copy this link', u); } };
   $('another').onclick = () => { S.deck.push(S.deck.shift()); S.next = { type: S.deck[0], seed: seed() }; lapse = loops = 0; setup(); };
   $('choose').onclick = picker; $('start').onclick = $('again').onclick = start; $('toSetup').onclick = () => view('setup'); $('openShelf').onclick = $('dShelf').onclick = collection; $('openSound').onclick = $('rSound').onclick = openSound;
-  $('pause').onclick = () => { R.why = ''; toggle(); }; $('skip').onclick = async () => { if (R.paused) await toggle(false); if (R.room && R.kind === 'break' && R.block + 1 === R.B && R.j + 1 >= R.journeys.length) share(true); if (R) advance(Date.now()); share(); if (R) c.p = progress(); hud(true); }; $('more').onclick = more; $('end').onclick = () => { sure(true); $('endNo').focus(); }; $('endNo').onclick = () => sure(false);
-  $('endYes').onclick = async () => { const g = Room.guest; share(true); await stop(); if (g) leaveRoom(); }; $('endMe').onclick = async () => { const w = Room.leave(); await stop(); out(); await w; };
+  $('pause').onclick = () => { R.why = ''; toggle(); }; $('skip').onclick = () => { if (R.saved || R.skipped || (R.late && !Room.code)) return skip(); sure('skip'); $('endNo').focus(); }; $('more').onclick = more; $('end').onclick = () => { sure('end'); $('endNo').focus(); }; $('endNo').onclick = () => sure('');
+  $('ultra').onclick = () => { S.set.ultra = !S.set.ultra; setup(); };
+  $('endYes').onclick = async () => { if (asking === 'skip') return skip(); const g = Room.guest; share(true); await stop(); if (g) leaveRoom(); }; $('endMe').onclick = async () => { const w = Room.leave(); await stop(); out(); await w; };
   for (const [b, d] of [['openHelp', 'help'], ['openAbout', 'about']]) $(b).onclick = () => { $(d).showModal(); $(d).scrollTop = 0; };
   $('with').onclick = () => { if (!Room.code) friends(); }; $('solo').onclick = () => { if (Room.code) leaveRoom(); }; $('hear').onclick = hear; addEventListener('pointerup', () => { if (!$('hear').hidden) hear(); });
   $('fNew').onclick = () => go(); $('fJoin').onclick = () => go(Room.clean($('fCode').value)); $('fCode').onkeydown = e => { if (e.key === 'Enter') $('fJoin').click(); }; $('fName').onkeydown = e => { if (e.key === 'Enter') $($('fCode').value ? 'fJoin' : 'fNew').click(); };
-  $('invite').onclick = async () => { const u = `${location.origin}${location.pathname}?room=${Room.code}`; try { await navigator.clipboard.writeText(u); note('Invite link copied'); } catch { prompt('Copy this link', u); } };
+  $('invite').onclick = $('rInvite').onclick = invite;
   $('task').onchange = () => Room.tell($('task').value.trim());
   $('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); };
   document.addEventListener('fullscreenchange', () => $('full').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen');
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close()); document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
   $('task').oninput = () => { S.set.task = $('task').value; save(); };
-  addEventListener('keydown', e => { if (/INPUT|SELECT|BUTTON/.test(e.target.tagName) || document.querySelector('dialog[open]') || !R || e.metaKey || e.ctrlKey) return; if (e.key === ' ') { e.preventDefault(); if (!Room.guest) toggle(); } if (e.key === 'f' && document.fullscreenEnabled) $('full').click(); if (e.key === 's') openSound(); if (e.key === 'm') setMute(!S.set.mute); });
+  addEventListener('keydown', e => { if (/INPUT|SELECT|BUTTON/.test(e.target.tagName) || document.querySelector('dialog[open]') || !R || e.metaKey || e.ctrlKey) return; if (e.key === ' ') { e.preventDefault(); if (!Room.guest && (!R.ultra || R.paused)) toggle(); } if (e.key === 'f' && document.fullscreenEnabled) $('full').click(); if (e.key === 's') openSound(); if (e.key === 'm') setMute(!S.set.mute); });
   let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (R && !R.paused && $('sure').hidden && $('hear').hidden && !document.querySelector('dialog[open]')) document.body.classList.add('idle'); }, 4500); }; for (const x of ['pointermove', 'pointerdown', 'keydown']) addEventListener(x, wake, { passive: true });
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (c) { show(c.type, c.seed, c.B); hud(true); } }, 120); });
 
   // ---------- the heartbeat: time four times a second, picture about fourteen
-  const beat = () => { const n = Date.now(); if (R && !R.paused) { if (n - lastTick > 95000 && R.room) away(lastTick); else if (n - lastTick > 95000) { R.endAt += n - lastTick; R.held = (R.held || 0) + n - lastTick; R.why = 'Paused while your laptop was asleep'; toggle(true); } let guard = 0; while (R && !R.paused && R.endAt <= n && guard++ < 50) advance(R.endAt); hud(); } lastTick = n; }; setInterval(beat, 250);
+  const beat = () => { const n = Date.now(); if (R && !R.paused) { if (n - lastTick > 95000 && (R.room || R.ultra)) away(lastTick); else if (n - lastTick > 95000) { R.endAt += n - lastTick; R.held = (R.held || 0) + n - lastTick; R.why = 'Paused while your laptop was asleep'; toggle(true); } let guard = 0; while (R && !R.paused && R.endAt <= n && guard++ < 50) advance(R.endAt); hud(); } lastTick = n; }; setInterval(beat, 250);
   // Should the tab be slowed down all the same, say because sound is blocked: a worker's timers keep their pace.
   try { new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 1000)']))).onmessage = () => { if (document.hidden) beat(); }; } catch { }
-  setInterval(() => { if (R) { if (!R.paused) R.left = left(); if (R.room) R.seen = Date.now(); save(); } else if (document.body.dataset.view === 'setup') $('total').textContent = $('total').textContent.replace(/Done by .*/, `Done by ${clock(new Date(Date.now() + (picked().focus + picked().brk) * picked().blocks * picked().chain * MIN))}.`); }, 5000);
+  setInterval(() => { if (R) { if (!R.paused) R.left = left(); if (R.room || R.ultra) R.seen = Date.now(); save(); } else if (document.body.dataset.view === 'setup') $('total').textContent = $('total').textContent.replace(/Done by .*/, `Done by ${clock(new Date(Date.now() + (picked().focus + picked().brk) * picked().blocks * picked().chain * MIN))}.`); }, 5000);
   // Quiet on the laptop: 12 pictures a second while you focus, 20 when there is something to watch, one a second in light mode, none in a hidden tab.
   const setMotion = () => { calm = quiet.matches || S.set.motion === 'light'; if (c) c.still = calm; }; quiet.addEventListener?.('change', setMotion);
   let prev = 0, was = '', slow = 0; const frame = ts => {
@@ -733,8 +756,9 @@ const Snd = (() => {
   if (!S.set.picked && !document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true })) S.set.motion = 'light';
   syncSound();
   const link = Room.clean(new URLSearchParams(location.search).get('room')); let last = ''; try { last = sessionStorage.getItem('focus-room') || ''; } catch { }
-  if (R && R.room) away(R.paused ? R.stop : R.seen || R.began);
-  if (R && T[R.type]) { R.left = Math.max(0, Math.min(R.left ?? R.span, R.span)); R.paused = true; R.stop = Date.now(); R.why = 'Picked up where you left off. Press Resume when you’re ready.'; view('run'); show(R.type, R.seed, R.B); drawRun(); } else { R = S.run = null; view('setup'); }
+  if (R && (R.room || R.ultra)) away(R.paused ? R.stop : R.seen || R.began);
+  if (R && T[R.type] && R.ultra && !R.room && !R.paused) { view('run'); show(R.type, R.seed, R.B); drawRun(); hear(); }   // ultra focus went on without the page
+  else if (R && T[R.type]) { R.left = Math.max(0, Math.min(R.left ?? R.span, R.span)); R.paused = true; R.stop = Date.now(); R.why = 'Picked up where you left off. Press Resume when you’re ready.'; view('run'); show(R.type, R.seed, R.B); drawRun(); } else { R = S.run = null; view('setup'); }
   // a reload goes straight back to the room; an invite link asks for a name first
   const alone = () => { if (R && R.room) { R.chain = R.journeys.length - R.j; delete R.room; } hud(true); };
   if (link && link === last && S.set.nick) { if (R && R.room) R.why = 'Getting back to your room…'; hud(true); enter(link).catch(e => { console.warn('Room:', e); mark(''); if (R && R.room) R.why = 'Couldn’t get back to the room. Press Resume to carry on alone.'; else note(e.message); alone(); }); }
