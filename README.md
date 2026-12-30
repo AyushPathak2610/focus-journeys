@@ -1,4 +1,4 @@
-<h1><img src="icon.svg" alt="" width="56" align="center">&nbsp; Focus journeys</h1>
+<h1><img src="icon.svg" alt="" width="56" align="absmiddle">&nbsp; Focus journeys</h1>
 
 A Pomodoro timer that turns each work session into a journey. Climb a mountain, ride a night train or fill a library with books while you focus, on your own or in sync with friends. It runs in the browser on laptops, tablets and phones.
 
