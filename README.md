@@ -1,10 +1,8 @@
-<img src="icon.svg" alt="Focus journeys logo" width="96">
+<h1><img src="icon.svg" alt="" width="56" align="center">&nbsp; Focus journeys</h1>
 
-# Focus journeys
+A Pomodoro timer that turns each work session into a journey. Climb a mountain, ride a night train or fill a library with books while you focus, on your own or in sync with friends. It runs in the browser on laptops, tablets and phones.
 
-A Pomodoro timer that turns each work session into a journey. Climb a mountain, ride a night train or fill a library with books while you focus, on your own or in sync with friends.
-
-**Try it: [focus-journeys.web.app](https://focus-journeys.web.app)** (free, no account)
+**Try it: [focus-journeys.web.app](https://focus-journeys.web.app)** (free, no account needed)
 
 ![A shared session: three people climbing the same mountain on the same clock](docs/session.jpg)
 
@@ -14,8 +12,11 @@ A Pomodoro timer that turns each work session into a journey. Climb a mountain, 
 - **Your own rhythm.** Focus for 5 to 120 minutes, break for 1 to 45, with up to 12 blocks per journey and 6 journeys in a row.
 - **Ultra focus.** One switch for when you mean it: no pausing and no skipping until the journey is over.
 - **Sound for concentrating.** A deep drone and quiet brown noise, made in your browser, with separate volume controls. Or mute it and keep only a bell when a break starts and ends.
-- **A collection.** Finish a whole journey without skipping and it goes into your collection, kept in your browser. Sign in with Google if you want it on all your devices.
+- **A collection.** Finish a whole journey without skipping and its picture goes into your collection. Repeats stack up behind one card, so you can open it and see each one. It's kept in your browser, or on all your devices if you sign in with Google.
+- **Fits your screen.** Laptops, tablets and phones each get their own layout, upright or on their side.
 - **A light mode** that is almost still, for older computers and saving battery.
+
+![A collection of eleven finished journeys, with the repeats stacked behind one card](docs/collection.jpg)
 
 ## Focus with friends
 
@@ -25,11 +26,14 @@ A Pomodoro timer that turns each work session into a journey. Climb a mountain, 
 
 The host can pause, skip, add time or end the session, or turn on ultra focus for everyone. If the host leaves, someone else in the room takes over. You can invite people after it has started, but whoever joins partway doesn't get that journey in their collection. Anyone with the code can see the names and tasks in the room. Those are removed when people leave, and a code works for 24 hours.
 
-<img src="docs/phone.jpg" alt="The same session on a phone, as a guest" width="260">
+<p>
+  <img src="docs/tablet.jpg" alt="A host setting up a room on a tablet, with two friends waiting" width="406">&nbsp;
+  <img src="docs/phone.jpg" alt="A shared session on a phone, as a guest" width="250">
+</p>
 
 ## Your data
 
-Without an account, your collection never leaves your browser. If you choose **Continue with Google**, your name, email, profile picture link and collection are stored in the app's Firebase project, only so your devices can share the collection. Nobody else can see them, and friends in a room only see the name you type. **Delete saved copy** in the collection window removes them.
+Without an account, your collection never leaves your browser. If you choose **Continue with Google**, your name, email, profile picture link and collection are stored in the app's Firebase project, only so your devices can share the collection. Other users can't see them, and friends in a room only see the name you type. Whoever runs the project can. **Delete saved copy** in the collection window removes them.
 
 ## Run it on your computer
 
@@ -39,7 +43,7 @@ There is nothing to install or build. With Python:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open http://127.0.0.1:8000. Rooms opened there use the same service as the live site.
+Then open http://127.0.0.1:8000. Rooms and Google sign-in work from exactly that address, using the same service as the live site. They're blocked from any other, including `localhost:8000`.
 
 ## How it works
 
@@ -78,6 +82,16 @@ node --test tests/rooms.test.js
 node --test tests/account.test.js
 ```
 
+## Host your own copy
+
+Rooms and sign-in on this project's Firebase only work from its own site, so a copy needs a Firebase project of its own.
+
+1. Create a Firebase project with a Realtime Database, and turn on anonymous and Google sign-in. Add your site under Authentication, Settings, Authorized domains.
+2. Put your web app's settings in `CONFIG` at the top of `room.js`.
+3. Change the project in `.firebaserc` and the site name in `firebase.json`.
+4. In Google Cloud, under APIs & Services, Credentials, limit your API key to your own site's addresses and `your-project.firebaseapp.com`, so other copies can't use it.
+5. Run `npx firebase-tools deploy`.
+
 ## Credits
 
 ### Inspired by
@@ -88,7 +102,12 @@ node --test tests/account.test.js
 
 None of them are involved in this project.
 
-### Studies on this kind of sound
+### Research
+
+The science on focus sounds is mixed. The app offers a sound to work to, not a proven treatment.
+
+<details>
+<summary>Six studies on this kind of sound</summary>
 
 | Study | What it found |
 |---|---|
@@ -99,25 +118,21 @@ None of them are involved in this project.
 | Robison and others (2022). [The effect of binaural beat stimulation on sustained attention](https://doi.org/10.1007/s00426-021-01524-3). *Psychological Research* | No consistent evidence that 16 Hz beats help sustained attention. |
 | Ingendoh, Posny and Heine (2023). [Binaural beats to entrain the brain?](https://doi.org/10.1371/journal.pone.0286023) *PLOS ONE* | Results disagree on whether the beats change brain rhythms. |
 
-So the science is mixed. The app offers a sound to work to, not a proven treatment.
+</details>
 
-### Studies on breaks
+<details>
+<summary>Two studies on breaks</summary>
 
 | Study | What it found |
 |---|---|
 | Biwer and others (2023). [Understanding effort regulation: Comparing 'Pomodoro' breaks and self-regulated breaks](https://doi.org/10.1111/bjep.12593). *British Journal of Educational Psychology* | Students with planned breaks felt less tired and got similar work done in less time. |
 | Albulescu and others (2022). ["Give me a break!"](https://doi.org/10.1371/journal.pone.0272460) *PLOS ONE* | Short breaks helped a little with energy and tiredness. The overall effect on performance wasn't clear. |
 
+</details>
+
 ### Made with
 
 The pictures were made in Blender and with custom code, and the sound is made in the browser. There are no stock photos, downloaded 3D models or audio samples. The typeface is [Familjen Grotesk](https://fonts.google.com/specimen/Familjen+Grotesk), and shared rooms run on [Firebase](https://firebase.google.com/).
-
-## Host your own copy
-
-1. Create a Firebase project with a Realtime Database, and turn on anonymous and Google sign-in. Add your site under Authentication, Settings, Authorized domains.
-2. Put your web app's settings in `CONFIG` at the top of `room.js`.
-3. Change the project in `.firebaserc` and the site name in `firebase.json`.
-4. Run `npx firebase-tools deploy`.
 
 ## License
 
