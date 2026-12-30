@@ -9,12 +9,13 @@ const SITE = process.env.SITE || 'http://127.0.0.1:8000/', SHOTS = process.env.S
 const ROOMS = process.env.LIVE ? null : { apiKey: 'demo', projectId: 'demo-focus', databaseURL: 'https://demo-focus-default-rtdb.firebaseio.com', emulator: true };
 let browser; before(async () => { browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] }); }); after(() => browser.close());
 
-// one person: their own storage, their own sign-in and, if asked, a clock that is wrong
-async function person(t, { skew = 0, url = SITE, phone = false, sharp = false } = {}) {
+// one person: their own storage, their own sign-in and, if asked, a clock that is wrong or a slow connection
+async function person(t, { skew = 0, url = SITE, phone = false, sharp = false, slow = 0 } = {}) {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', deviceScaleFactor: sharp ? 2 : 1, permissions: ['clipboard-read', 'clipboard-write'], ...(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } }) }), errors = [], asked = [];
   await ctx.addInitScript(({ ROOMS, skew }) => { if (ROOMS) window.ROOMS = ROOMS; { const D = Date, now = () => D.now() + skew + (window.jump || 0); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(now()); } static now() { return now(); } }; } }, { ROOMS, skew });
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message)); page.on('request', r => asked.push(r.url())); page.on('dialog', d => d.dismiss()); page.setDefaultTimeout(20000);
   t.after(async () => { await ctx.close(); assert.deepEqual(errors, [], 'no script errors'); });
+  if (slow) await page.routeWebSocket(/\.ws\?/, ws => { const far = ws.connectToServer(); far.onMessage(m => setTimeout(() => ws.send(m), slow)); });   // answers from the room service take this long
   await page.goto(url); return { ctx, page, asked, skew };
 }
 const open = async (p, name) => { await p.page.click('#with'); await p.page.fill('#fName', name); await p.page.click('#fNew'); await p.page.waitForSelector('#lobby:not([hidden])'); return p.page.textContent('#code'); };
@@ -71,6 +72,25 @@ describe('rooms', { concurrency: 3 }, () => {
     const [ann, bob, cat] = await Promise.all([person(t), person(t), person(t)]), code = await open(ann, 'Ann'); await join(bob, 'Bob', code); await join(cat, 'Cat', code); await ann.page.click('#start'); await running(ann, bob, cat);
     await ann.page.close(); await settle(); await together(bob, cat); assert.equal(await bob.page.isVisible('#skip'), false, 'not straight away'); await until('Bob to become host', () => bob.page.isVisible('#skip'), 35000); assert.equal(await cat.page.isVisible('#skip'), false);
     await bob.page.click('#pause'); await until('Cat to follow Bob', async () => (await look(cat)).paused); await together(bob, cat);
+  });
+
+  test('a host who leaves and closes the page at once still hands the room over', async t => {
+    const ann = await person(t, { slow: 400 }), [bob, cat] = await Promise.all([person(t), person(t)]), code = await open(ann, 'Ann'); await join(bob, 'Bob', code); await join(cat, 'Cat', code); await ann.page.click('#start'); await running(ann, bob, cat); await settle();
+    await ann.page.click('#end'); await ann.page.evaluate(() => { document.querySelector('#endMe').click(); }); await ann.page.waitForTimeout(100); await ann.page.close();   // gone before the server can answer
+    await until('Bob is host at once', () => bob.page.isVisible('#skip'), 3000); assert.equal(await cat.page.isVisible('#skip'), false); assert.equal(await cat.page.locator('#crew li').count(), 1, 'Ann is off the list');
+    await bob.page.click('#pause'); await until('Cat to follow Bob', async () => (await look(cat)).paused); await together(bob, cat);
+  });
+
+  test('a host who just closes the page is replaced within a few seconds', async t => {
+    const [ann, bob] = await Promise.all([person(t), person(t)]), code = await open(ann, 'Ann'); await join(bob, 'Bob', code); await ann.page.click('#start'); await running(ann, bob); await settle();
+    await ann.page.close(); await until('Bob to become host', () => bob.page.isVisible('#skip'), 14000); assert.equal((await look(bob)).view, 'run'); await bob.page.click('#more');
+  });
+
+  // playwright keeps its pages awake, so the browser's signals are sent by hand
+  test('a host whose tab is put to sleep is replaced, and comes back as a guest', async t => {
+    const [ann, bob] = await Promise.all([person(t), person(t)]), code = await open(ann, 'Ann'); await join(bob, 'Bob', code); await ann.page.click('#start'); await running(ann, bob); await settle();
+    const tab = signal => ann.page.evaluate(s => { document.dispatchEvent(new Event(s)); }, signal); await tab('freeze'); await until('Bob to become host', () => bob.page.isVisible('#skip'), 14000); await bob.page.click('#pause');
+    await tab('resume'); await until('Ann back, following Bob', async () => (await look(ann)).paused && !await ann.page.isVisible('#skip')); await until('both on the list', async () => await bob.page.locator('#crew li').count() === 1); await together(ann, bob);
   });
 
   test('a dropped connection doesn’t stop the timer, and catches up after', async t => {

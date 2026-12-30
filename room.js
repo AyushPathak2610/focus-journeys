@@ -2,7 +2,7 @@
 // The record is written only when the host changes something. Every device works out the breaks and
 // blocks from it by itself, in server time, so nobody drifts and a dropped connection does no harm.
 const Room = (() => {
-  const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', MIN = 60000, GRACE = 20000, WAIT = 15000;
+  const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', MIN = 60000, GRACE = 8000, WAIT = 15000;
   // A web key only names the project. What people may read and write is decided in database.rules.json.
   const CONFIG = (typeof window !== 'undefined' && window.ROOMS) || { apiKey: 'AIzaSyCA0Ga8Yt3sbpBDZ30RapFlU6BeELJi8cU', authDomain: 'focus-journeys-92a29b.firebaseapp.com', projectId: 'focus-journeys-92a29b', databaseURL: 'https://focus-journeys-92a29b-default-rtdb.asia-southeast1.firebasedatabase.app', appId: '1:863907633050:web:0bf1d74dea9a0003220c23' };
   const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';     // nothing that can be misread: no I, L, O, 0 or 1
@@ -34,6 +34,10 @@ const Room = (() => {
       const app = a.initializeApp(CONFIG), auth = u.getAuth(app), db = d.getDatabase(app);
       if (CONFIG.emulator) { u.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); d.connectDatabaseEmulator(db, '127.0.0.1', 9000); }
       fb = { ...d, db, sign: async () => (await u.signInAnonymously(auth)).user.uid };
+      // Say goodbye when the page closes or the browser puts it to sleep. Otherwise the others wait until the server
+      // notices, which can take minutes. Waking up joins the room again.
+      const bye = () => fb.goOffline(db), back = () => { if (inside) fb.goOnline(db); };
+      addEventListener('pagehide', bye); addEventListener('pageshow', e => { if (e.persisted) back(); }); document.addEventListener('freeze', bye); document.addEventListener('resume', back);
     }
     fb.goOnline(fb.db); uid = await fb.sign();
   }
@@ -42,7 +46,7 @@ const Room = (() => {
   // The host is gone: wait in case it was only a reload, then the person who has been here longest takes over.
   function watch() {
     clearTimeout(claim); if (!inside || !link || !host || people[host] || !people[uid]) return;
-    claim = setTimeout(() => { if (inside && link && !people[host]) fb.set(at('host'), uid).catch(() => { }); }, GRACE + oldest().indexOf(uid) * 5000);
+    claim = setTimeout(() => { if (inside && link && !people[host]) fb.set(at('host'), uid).catch(watch); }, GRACE + oldest().indexOf(uid) * 2000);
   }
   function lost() { if (!inside) return; shut(); on.lost?.(); }
   function shut() { inside = link = false; clearTimeout(claim); offs.forEach(f => f()); offs = []; code = host = offered = ''; people = {}; me = null; if (fb) fb.goOffline(fb.db); }
@@ -70,10 +74,11 @@ const Room = (() => {
     hears('lobby', v => v && on.lobby?.(v)); hears('run', v => v && on.run?.(v));
     return code;
   }
-  // The host hands the room to whoever has been there longest. The last one out closes it.
+  // The host hands the room to whoever has been there longest. The last one out closes it. This goes out at once and in
+  // one piece, and the server's own clean-up stays on, so closing the page right after can't leave a host who isn't there.
   async function leave() {
     if (!inside) return; const heir = oldest().find(k => k !== uid), mine = 'people/' + uid, room = at(), own = host === uid; inside = false;
-    const bye = fb.onDisconnect(at(mine)).cancel().then(() => own ? heir ? fb.update(room, { host: heir, [mine]: null }) : fb.remove(room) : fb.remove(fb.child(room, mine)));
+    const bye = own ? heir ? fb.update(room, { host: heir, [mine]: null }) : fb.remove(room) : fb.remove(fb.child(room, mine));
     await Promise.race([bye.catch(() => { }), new Promise(r => setTimeout(r, 2500))]); shut();
   }
 
